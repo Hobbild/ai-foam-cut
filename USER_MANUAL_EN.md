@@ -435,6 +435,19 @@ Machine parameters (sidebar) and control/connection (view on the right).
 
 ### View: control (grblHAL / Mega 5X)
 
+Everything on one page: controls on the left, program and console in the middle,
+the 3D simulation on the right (it also follows the cut). Simulation, program and
+Start/Pause/Abort are the same as in the Cutting tab. While a cut is running or
+paused, jogging, zero and the heating slider are locked; emergency stop, abort and
+heating OFF stay available. **⚙ Machine settings** opens all settings in a window.
+
+**Loading FluidNC onto an ESP32:** *⚙ Machine settings → Load FluidNC onto ESP32 …* Switch off the power for motors and wire
+first; the ESP32 is only connected to USB. *First installation* erases the ESP32 and writes the firmware, *Update firmware* keeps
+the configuration, *Load configuration only* replaces `config.yaml` with your .yaml file. If the ESP32 is not found, hold the BOOT
+button while starting. By default FluidNC opens its own WiFi network with a well-known password; change it in the FluidNC settings
+or switch WiFi off with `$WiFi/Mode=Off`.
+(The groups listed under “Sidebar” above are in this window.)
+
 **Card "Connection":**
 - **Controller** – *grblHAL* or *Mega 5X (grbl-mega-5x)*.
 - **Baud rate** – 115200 / 250000 / 57600.
@@ -447,9 +460,11 @@ Machine parameters (sidebar) and control/connection (view on the right).
   to 0.
 
 **Card "Jogging":**
-- **Step [mm]** – 0.1 / 1 / 5 / 10 / 50.
+- **Step [mm]** – 0.1 / 1 / 5 / 10 / 50 / 100 or any value.
 - **Feed [mm/min]** – jog speed.
-- **Axis buttons** – move each axis manually (manual homing).
+- **Arrow pads** – left and right tower, also diagonally. Tap = one step, hold = move
+  until released. **Keep movement linked** moves both towers together, whichever
+  pad is pressed.
 
 **Card "Wire heating · M3 S / M5":**
 - **Slider (0–100 %)** – heating power. **Set** – apply (`M3 S`). **OFF** –
@@ -514,7 +529,8 @@ left 3D simulation + DRO + jogging, right program + console.
 - **MDI input** – enter a manual GRBL command (e.g. `G0 X10`).
 - **Send** – dispatch the command.
 
-**■ E-STOP — FEED HOLD** – immediate feed hold.
+**■ EMERGENCY STOP — WIRE OFF** – stops the axes and turns the wire off (feed hold +
+soft reset). The program is discarded; home or set zero again before the next cut.
 *Does not replace a hardware emergency stop — wire & motors must remain physically
 switchable off.*
 

@@ -601,6 +601,18 @@
       "views": [
         "cockpitView"
       ]
+    },
+    {
+      "id": "espflash",
+      "name": "FluidNC auf ESP32 laden",
+      "description": "Reiter „Maschine“, Maschineneinstellungen: Firmware FluidNC und config.yaml per USB auf einen ESP32 schreiben (esptool-js, Apache-2.0; FluidNC, GPL-3.0), ca. 2 MB.",
+      "files": [
+        "esptool_lib.js",
+        "fluidnc_fw.js",
+        "espflash.js"
+      ],
+      "tabs": [],
+      "default": true
     }
   ]
 }

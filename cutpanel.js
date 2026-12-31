@@ -572,9 +572,50 @@
     if (App.tabMenuUpdate) { try { App.tabMenuUpdate(); } catch (e) {} }
   };
 
+  // ---------- Leitstand im Reiter „Maschine" ----------
+  // Simulation, Programm, Start/Pause/Abbruch, Regler und Not-Halt gibt es nur einmal (Reiter
+  // „Schneiden", data-dock). Beim Wechsel in den Reiter „Maschine" wandern sie in dessen Felder
+  // (data-dockslot) und beim Wechsel zu „Schneiden" zurück an ihre alte Stelle. Gleiche Elemente
+  // = gleiche Verdrahtung und gleicher Zustand, auch während eines laufenden Schnitts.
+  const dockHome = new Map();                 // Element -> Platzhalter an der Stelle im Reiter „Schneiden"
+  App.dockCut = function (name) {
+    if (name !== 'cut' && name !== 'machine') return;
+    document.querySelectorAll('[data-dock]').forEach(el => {
+      if (!dockHome.has(el)) { const c = document.createComment('dock:' + el.dataset.dock); el.before(c); dockHome.set(el, c); }
+      const slot = document.querySelector('[data-dockslot="' + el.dataset.dock + '"]');
+      if (name === 'machine' && slot) { if (el.parentElement !== slot) slot.appendChild(el); }
+      else if (dockHome.get(el).nextSibling !== el) dockHome.get(el).after(el);
+    });
+  };
+  // Fenster „Maschineneinstellungen": Im Reiter „Maschine" ist die Seitenleiste ausgeblendet; beim
+  // Öffnen wandert sie (#side samt allen Gruppen) in das Fenster und beim Schließen zurück.
+  App.machineSetup = function (open) {
+    const bd = document.getElementById('machSetup'), side = document.getElementById('side'), main = document.getElementById('main');
+    if (!bd || !side || !main) return;
+    if (open) document.getElementById('machSetupBody').appendChild(side);
+    else if (side.parentElement !== main.parentElement) main.before(side);
+    bd.classList.toggle('open', !!open);
+    if (open) document.getElementById('machSetupBody').scrollTop = 0;
+  };
+  function wireSetup() {
+    const bd = document.getElementById('machSetup'), b = document.getElementById('mSetupBtn');
+    if (!bd || !b) return;
+    b.onclick = () => App.machineSetup(true);
+    ['machSetupX', 'machSetupOk'].forEach(id => { document.getElementById(id).onclick = () => App.machineSetup(false); });
+    // Nur schließen, wenn auch außerhalb GEDRÜCKT wurde (nicht beim Markieren in einem Feld).
+    let out = false;
+    bd.addEventListener('mousedown', e => { out = e.target === bd; });
+    bd.addEventListener('click', e => { if (out && e.target === bd) App.machineSetup(false); });
+    // Esc: liegt das $$-Fenster oder eine Abfrage darüber, schließt es nur jenes (capture = vor dessen Handler).
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && bd.classList.contains('open') && document.querySelectorAll('.modal-backdrop.open').length === 1) App.machineSetup(false);
+    }, true);
+  }
+
   // ---------- Verdrahtung (aus app.js wireUp) ----------
   function cutWireUp() {
     if (!window.GrblPanel || !window.Sim3D) return;
+    wireSetup();
     Sim3D.mountMonitor('cSimM');         // gleicher Renderer im Reiter „Schneiden" (folgt Ausführung)
     // Quelle „DXF-Formen" nur anbieten, wenn das DXF-Formen-Modul mitgebaut ist.
     if (!App.buildDxfScene) {

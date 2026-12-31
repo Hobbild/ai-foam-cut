@@ -718,7 +718,7 @@ Faustregel: Die beiden Vorschübe sollten den Bereich einschließen, mit dem man
 3. Den Draht an die hintere untere Blockkante fahren und **Nullpunkt setzen**.
 4. Programmquelle wählen, **Quelle übernehmen**, mit **▶ Simulieren** kontrollieren, dann **Start**.
 
-Vor dem Start prüft das Programm, ob alle Fahrwege und Vorschübe innerhalb der Maschinengrenzen liegen. Bei Pausen im Programm (z. B. beim Holmschnitt nach dem Profil) geht es mit **▶ Fortsetzen** weiter. **Schnittabbruch** stoppt sofort. Der Knopf **NOT-HALT** ersetzt aber keinen echten Not-Aus an der Maschine!
+Vor dem Start prüft das Programm, ob alle Fahrwege und Vorschübe innerhalb der Maschinengrenzen liegen. Bei Pausen im Programm (z. B. beim Holmschnitt nach dem Profil) geht es mit **▶ Fortsetzen** weiter. **Schnittabbruch** stoppt sofort. Der Knopf **NOT-HALT** hält die Achsen an und schaltet den Draht aus; das Programm ist danach verworfen, die Position kann verloren sein. Er ersetzt aber keinen echten Not-Aus an der Maschine!
 
 ---
 
@@ -726,13 +726,15 @@ Vor dem Start prüft das Programm, ob alle Fahrwege und Vorschübe innerhalb der
 
 ![Maschine](handbuch_bilder/hb_maschine.png)
 
-Einmal eingerichtet, braucht man diesen Reiter selten:
+Der Leitstand für den Schnitt: links die Bedienung, in der Mitte Programm und Konsole, rechts die 3D-Simulation, die während des Schnitts mitläuft. Start, Pause, Abbruch, Programm und Simulation sind dieselben wie im Reiter *Schneiden*. Die Einstellungen öffnen sich mit **⚙ Maschineneinstellungen** in einem eigenen Fenster. Während eines Schnitts sind Handfahrt, Nullpunkt und Heizungsregler gesperrt; Not-Halt, Abbruch und Heizung *AUS* bleiben frei.
+
+**FluidNC auf einen ESP32 laden:** *⚙ Maschineneinstellungen → FluidNC auf ESP32 laden …* Vorher die Stromversorgung von Motoren und Draht ausschalten; der ESP32 hängt nur am USB-Kabel. *Erstinstallation* löscht den ESP32 und schreibt die Firmware, *Firmware aktualisieren* behält die Konfiguration, *Nur Konfiguration laden* ersetzt die `config.yaml` durch die gewählte .yaml-Datei. Findet der Browser den ESP32 nicht, beim Start die Taste BOOT halten. FluidNC öffnet ab Werk ein eigenes WLAN mit bekanntem Standardpasswort; dieses in den FluidNC-Einstellungen ändern oder das WLAN mit `$WiFi/Mode=Off` abschalten.
 
 - **Maschinengeometrie** – Turmabstand, maximaler Fahrweg horizontal und vertikal, maximaler Vorschub. Überschreitet ein Programm diese Werte, verweigert das Programm den Schnitt. Einzelne Warnungen lassen sich ein- und ausschalten.
 - **Vorschub-Modus (G94 / G93)** – bei G94 ist F eine Geschwindigkeit in mm/min, und jede Steuerung legt selbst fest, auf welche Achsen sie sich bezieht. Stimmen eingestellter und tatsächlicher Vorschub nicht überein (und damit auch der Abbrand nicht), ist G93 (Inverse Time) der saubere Weg, sofern die Steuerung es beherrscht.
 - **Verbindung** – Steuerung (*grblHAL* oder *Mega 5X*), Baudrate, **Port wählen & verbinden**. Die Verbindung läuft über Web Serial, im Programmfenster ohne weitere Treiber.
-- **Referenzfahrt**, **Nullpunkt setzen**, **Alarm quittieren**.
-- **Handfahrt** – Schrittweite und Vorschub, jede Achse einzeln oder beide Türme gemeinsam horizontal/vertikal.
+- **Nullpunkt hier setzen**, **Fahren auf Nullpunkt**, **Referenzfahrt**, **Alarm quittieren**.
+- **Handfahrt** – zwei Pfeilkreuze: linkes und rechtes Portal, auch diagonal. Mit **Bewegung gekoppelt halten** fahren beide Portale gemeinsam, egal welches Kreuz gedrückt wird. Kurz drücken fährt einen Schritt, Halten fährt bis zum Loslassen. Schrittweite und Vorschub stehen darunter.
 - **Drahtheizung** – Schieberegler, *Setzen* und *AUS*.
 - **GRBL-Einstellungen ($$)** – alle Einstellungen der Steuerung (Schritte/mm, Beschleunigung, Homing, Endschalter, Achsrichtungen …) direkt aus dem Programm lesen und ändern.
 - **Konsole** – beliebige Befehle an die Steuerung schicken.

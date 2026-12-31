@@ -6,6 +6,25 @@ Neueste Einträge oben.
 
 ## [Unveröffentlicht]
 
+### Reiter „Maschine“ neu: alles auf einer Seite (2026-12-31)
+- **3D-Simulation im Reiter „Maschine“**, auch während des Schnitts. Links die Bedienung, in der Mitte Programm, Regler und Konsole, rechts groß die Simulation. Simulation, Programm, Start/Pause/Abbruch und Not-Halt sind dieselben Elemente wie im Reiter „Schneiden“; der Wechsel zwischen beiden Reitern ist jederzeit möglich, auch im laufenden Schnitt.
+- **Handfahrt mit zwei Pfeilkreuzen** (linkes und rechtes Portal), neu auch diagonal. Mit dem Häkchen **Bewegung gekoppelt halten** (Vorgabe: ein) fahren beide Portale gemeinsam, egal welches Kreuz gedrückt wird. Schrittweiten als Knöpfe, Vorschub zusätzlich als Schieber.
+- **Sperre während des Schnitts:** Handfahrt, Nullpunkt, Referenzfahrt und das Einschalten der Heizung sind im Reiter „Maschine“ gesperrt, solange ein Schnitt läuft oder pausiert. Not-Halt, Abbruch und Heizung AUS bleiben frei; der Not-Halt ist immer sichtbar.
+- **Neu: „Fahren auf Nullpunkt“** steht dort jederzeit bereit. Die Maschineneinstellungen stehen nicht mehr links, sondern im Fenster **⚙ Maschineneinstellungen**; das $$-Fenster der Steuerung ist von dort erreichbar.
+- **Behoben (alle Handfahrt-Knöpfe):** Wurde die Maus auf einem Knopf gedrückt und auf einem anderen losgelassen, fuhr der andere einen Schritt. Rechtsklick löst keine Fahrt mehr aus, und beim Fensterwechsel mit gedrückter Taste hält die Dauerfahrt an.
+- **Not-Halt schaltet den Draht sofort aus** (Reiter Schneiden und Maschine): Er löst jetzt zusätzlich einen Soft-Reset aus. Bisher schickte er nach dem Feed-Hold nur M5, das GRBL im Hold nicht ausführt — der stehende Draht konnte heiß bleiben. Ein eingestellter Schaltausgang (Relais) wird bei Not-Halt und Schnittabbruch ebenfalls ausgeschaltet. Das Programm ist danach verworfen; vor dem nächsten Schnitt Referenzfahrt oder Nullpunkt neu setzen.
+- Mit einer nachgebildeten GRBL-Steuerung geprüft, noch nicht an einer echten Maschine.
+
+### FluidNC auf ESP32 laden (2026-12-31)
+- **Neu:** Unter ⚙ Maschineneinstellungen → **FluidNC auf ESP32 laden …** kommt die Firmware FluidNC 4.1.1 direkt per USB auf einen ESP32 (WROOM), ohne die Webseite von FluidNC und ohne Internet. Drei Möglichkeiten: Erstinstallation, Firmware aktualisieren (Konfiguration bleibt), nur Konfiguration laden.
+- Die eigene **.yaml-Datei** wird als `config.yaml` übertragen. Danach startet der ESP32 neu; Fehler, die FluidNC in der Datei findet, stehen im Fenster.
+- Vor dem Schreiben prüft das Programm Chip, Speichergröße und Secure Boot, danach die geschriebenen Daten.
+- **Neue Steuerung „FluidNC (ESP32)“** im Reiter „Maschine“. Achswerte, Homing und Endschalter stehen dort in der .yaml-Datei; die $-Felder sind nur zum Lesen.
+- Mit der echten Firmware in einem emulierten ESP32 (QEMU) geprüft, noch nicht an einer echten Platine.
+
+### Achszuweisung bleibt gespeichert (2026-12-31)
+- **Behoben:** Wer bei einer neuen Installation rechts *A horizontal / Z vertikal* einstellte, fand nach dem nächsten Programmstart wieder Z/A vor: Die einmalige Umstellung alter Einstellungen griff auch bei neuen. Ebenso sprang der Vorschub-Modus G94 einmalig auf G93 zurück.
+
 ### Programmoberfläche auf Italienisch (2026-12-31)
 - **Neue Sprache Italiano** unter Einstellungen → Sprache, mit den Fachbegriffen des Modellbaus (Rumpf = fusoliera, Rippe = centina, Holm = longherone). Sie gilt sofort und bleibt gespeichert, auch beim Öffnen der HTML-Datei ohne Server.
 - Startfenster zur Maschinenauswahl ebenfalls auf Italienisch. Lizenztexte und Handbuch gibt es weiterhin nur auf Deutsch und Englisch; das Programm zeigt dann die englische Fassung des Lizenztexts.

@@ -962,8 +962,9 @@
     }
     // Nur den jeweils sichtbaren Viewport zeichnen.
     if (document.getElementById('gcodeView').classList.contains('active')) draw();
-    const mv = document.getElementById('cutView');   // 3D-Monitor liegt jetzt im Reiter „Schneiden"
-    if (monMounted && mv && mv.classList.contains('active') && (!monFrozen || MON.playing)) drawMonitor();
+    // 3D-Monitor: Reiter „Schneiden" oder „Maschine" — App.dockCut hängt ihn in den sichtbaren.
+    const mv = monMounted && monCanvas.closest('.view');
+    if (mv && mv.classList.contains('active') && (!monFrozen || MON.playing)) drawMonitor();
     if (rotMounted && rotActive()) drawRot();   // Reiter „Drehachse“
   }
 

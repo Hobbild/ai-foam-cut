@@ -21,12 +21,21 @@
   //   grblhal  = grblHAL-4-Achs-Treiber
   //   mega5x   = rcKeith „GRBL HotWire Mega 5X" (Fork von grbl-mega-5x 1.2,
   //              GRBL-1.1/1.2-kompatibel; Achsen X Y Z A, Arduino Mega 2560)
+  //   fluidnc  = FluidNC auf ESP32: Maschinenwerte stehen in der config.yaml, die
+  //              $-Nummern sind nur zum Lesen da (yaml: true)
   const FIRMWARES = {
     grblhal: { name: 'grblHAL',   baud: 115200, sMax: 1000, settingsTitle: 'grblHAL-Einstellungen ($$)' },
-    mega5x:  { name: 'Mega 5X',   baud: 115200, sMax: 1000, settingsTitle: 'Mega 5X-Einstellungen ($$)' }
+    mega5x:  { name: 'Mega 5X',   baud: 115200, sMax: 1000, settingsTitle: 'Mega 5X-Einstellungen ($$)' },
+    fluidnc: { name: 'FluidNC',   baud: 115200, sMax: 1000, settingsTitle: 'FluidNC-Werte ($$)', yaml: true }
   };
   let firmware = 'grblhal';           // aktives Profil
   const fw = () => FIRMWARES[firmware] || FIRMWARES.grblhal;
+  // FluidNC lehnt $-Nummern ab oder vergisst sie beim Neustart: vor dem Senden erklären, wo der Wert steht.
+  function yamlOnly() {
+    if (!fw().yaml) return false;
+    alert(T('Bei FluidNC steht dieser Wert in der .yaml-Datei. Dort ändern und unter „FluidNC auf ESP32 laden …“ neu laden.'));
+    return true;
+  }
 
   // ---------- GRBL über Web Serial --------------------------------------
   class Grbl {
@@ -597,6 +606,7 @@
     const e = homingRows[s.n];
     if (!e) return;
     if (!grbl.connected) { alert(T('Erst mit der Maschine verbinden.')); if (e.s.type === 'mask') syncHomingMask(s.n); return; }
+    if (yamlOnly()) { syncHomingMask(s.n); return; }
     let val;
     if (s.type === 'mask') {
       let mask = 0;
@@ -672,6 +682,7 @@
   async function sendSetting(entry) {
     const s = entry.s;
     if (!grbl.connected) { alert(T('Erst mit der Maschine verbinden.')); syncSettingRow(entry); return; }
+    if (yamlOnly()) { syncSettingRow(entry); return; }
     let val;
     if (s.type === 'mask') {
       let mask = 0;
@@ -820,6 +831,7 @@
   // Aktuellen Stand der Checkboxen als $3-Maske an die Steuerung senden.
   async function sendInvertMask() {
     if (!grbl.connected) { alert(T('Erst mit der Maschine verbinden.')); syncInvertChecks(); return; }
+    if (yamlOnly()) { syncInvertChecks(); return; }
     let mask = 0, i = 0;
     for (const [letter, cb] of Object.entries(invertChecks)) {
       if (cb.checked) mask |= (1 << bitOf(letter, i));
@@ -900,9 +912,9 @@
       // Drehteller (5. Spalte): Schritt/Vorschub gelten in Grad; dazu „auf 0°" und „hier = 0°"
       if (i === 4) {
         const b0 = document.createElement('button'); b0.textContent = '→0°'; b0.title = T('Drehteller auf 0° fahren');
-        b0.onclick = async () => { if (!grbl.connected) { alert(T('Erst mit der Maschine verbinden.')); return; } if (!(await releaseBlock())) return; grbl.send('G90 G0 ' + ax.letter + '0'); };
+        b0.onclick = () => tableToZero(ax.letter);
         const bz = document.createElement('button'); bz.textContent = '=0°'; bz.title = T('Aktuellen Tellerwinkel als 0° setzen');
-        bz.onclick = () => { if (!grbl.connected) { alert(T('Erst mit der Maschine verbinden.')); return; } grbl.send('G10 L20 P0 ' + ax.letter + '0'); log(T('Drehteller: aktueller Winkel = 0°.'), 'sys'); };
+        bz.onclick = () => tableSetZero(ax.letter);
         col.appendChild(b0); col.appendChild(bz);
       }
       jogEl.appendChild(col);
@@ -927,11 +939,96 @@
     return { vals, lamps };
   }
 
+  // Leitstand im Reiter „Maschine": Position je Portal, darunter je Portal ein Pfeilkreuz
+  // mit Diagonalen. Gekoppelt (Häkchen #mLink) fahren beide Portale gleich, egal welches Kreuz gedrückt wird. Rückgabe wie buildJogInstance.
+  const ARROW = deg => `<svg viewBox="0 0 16 16" aria-hidden="true"><path transform="rotate(${deg} 8 8)" d="M8 1l6 7h-4v7H6V8H2z"/></svg>`;
+  // Gekoppelte Handfahrt: Vorgabe EIN — beide Portale fahren gleich, der Draht bleibt parallel.
+  const LS_LINK = 'hotwire-jogLinked';
+  let linked = true, padLabels = [];
+  try { linked = localStorage.getItem(LS_LINK) !== '0'; } catch (e) {}
+  function buildCockpit(droEl, padEl) {
+    if (!droEl || !padEl) return null;
+    droEl.innerHTML = ''; padEl.innerHTML = '';
+    padEl.parentElement.querySelectorAll('.mc-rot').forEach(e => e.remove());
+    const vals = [], lamps = [];
+    const tower = (title, idx, cls) => {
+      const d = document.createElement('div'); d.className = 'mc-tw' + (cls || '');
+      const h = document.createElement('h4'); h.textContent = title; d.appendChild(h);
+      idx.forEach(i => {
+        const l = axes[i].letter, r = document.createElement('div'); r.className = 'mc-ax'; r.title = T(axes[i].tower);
+        r.innerHTML = `<b>${l}</b><div class="val">0.000</div>`
+          + `<div class="ax-lim" title="${T('Endschalter')} ${l}"><span class="lim-dot"></span><span class="lim-txt">${T('Limit')}</span></div>`;
+        d.appendChild(r); vals[i] = r.querySelector('.val'); lamps[i] = r.querySelector('.ax-lim');
+      });
+      droEl.appendChild(d);
+    };
+    tower(T('Portal links'), [0, 1]); tower(T('Portal rechts'), [2, 3]);
+    if (axes[4]) tower(T('Drehteller'), [4], ' rot');
+
+    const [xL, yL, xR, yR] = axes.map(a => a.letter);
+    const pad = (title, h0, v0) => {
+      const p = document.createElement('div'); p.className = 'mc-pad';
+      const h = document.createElement('h4'); h.textContent = title; p.appendChild(h);
+      const c = document.createElement('div'); c.className = 'mc-cross';
+      [[-1, 1, 315], [0, 1, 0], [1, 1, 45], [-1, 0, 270], null, [1, 0, 90], [-1, -1, 225], [0, -1, 180], [1, -1, 135]].forEach(m => {
+        if (!m) { c.appendChild(document.createElement('span')); return; }
+        const [dx, dy, deg] = m, sg = d => (d > 0 ? '+' : '−');
+        // Achsen erst beim Drücken bestimmen: gekoppelt beide Portale, sonst nur dieses.
+        const moves = () => {
+          const H = linked ? [xL, xR] : [h0], V = linked ? [yL, yR] : [v0];
+          return (dx ? H.map(l => [l, dx]) : []).concat(dy ? V.map(l => [l, dy]) : []);
+        };
+        const b = document.createElement('button'); b.type = 'button';
+        const label = () => { b.title = moves().map(([l, d]) => l + sg(d)).join(' '); b.setAttribute('aria-label', title + ': ' + b.title); };
+        label(); padLabels.push(label);
+        b.innerHTML = ARROW(deg);
+        if (dx && dy) b.className = 'diag';
+        else { const t = document.createElement('span'); t.textContent = (dx ? h0 : v0) + sg(dx || dy); b.appendChild(t); }
+        attachJog(b, () => moves().map(x => x[0]), () => moves().map(x => x[1]), '#mStep', '#mJogFeed');
+        c.appendChild(b);
+      });
+      p.appendChild(c); padEl.appendChild(p);
+    };
+    padLabels = [];
+    pad(T('Portal links'), xL, yL);
+    pad(T('Portal rechts'), xR, yR);
+    if (axes[4]) {
+      const l = axes[4].letter, r = document.createElement('div'); r.className = 'mc-rot';
+      const s = document.createElement('span'); s.textContent = T('Drehteller') + ' ' + l + ' (°)'; r.appendChild(s);
+      const mk = (t, title) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.title = title; r.appendChild(b); return b; };
+      attachJog(mk('−', l + '−'), [l], -1, '#mStep', '#mJogFeed');
+      attachJog(mk('+', l + '+'), [l], +1, '#mStep', '#mJogFeed');
+      mk('→0°', T('Drehteller auf 0° fahren')).onclick = () => tableToZero(l);
+      mk('=0°', T('Aktuellen Tellerwinkel als 0° setzen')).onclick = () => tableSetZero(l);
+      padEl.after(r);
+    }
+    return { vals, lamps };
+  }
+  async function tableToZero(l) {
+    if (!grbl.connected) { alert(T('Erst mit der Maschine verbinden.')); return; }
+    if (!(await releaseBlock())) return;
+    grbl.send('G90 G0 ' + l + '0');
+  }
+  function tableSetZero(l) {
+    if (!grbl.connected) { alert(T('Erst mit der Maschine verbinden.')); return; }
+    grbl.send('G10 L20 P0 ' + l + '0'); log(T('Drehteller: aktueller Winkel = 0°.'), 'sys');
+  }
+
+  // Solange geschnitten wird (auch in einer Pause und bis der Puffer der Steuerung leergefahren ist),
+  // sind Handfahrt, Nullpunkt und Heizungsregler im Leitstand gesperrt: Sie liegen dort direkt neben
+  // Start/Pause, ein Fehlgriff würde den Schnitt verderben. Not-Halt, Abbruch und „AUS" bleiben frei.
+  function syncIdleOnly() {
+    const busy = grbl.streaming || (tracking && /Run/.test(grbl.lastState || ''));
+    document.querySelectorAll('.mc-idle').forEach(e => { if (e.inert !== busy) e.inert = busy; });
+  }
+
+  let builtLang = '';
   function buildAxes() {
+    builtLang = window.I18N && I18N.getLang ? I18N.getLang() : '';
     const letters = getAxisLetters();
     axes = letters.map((l, i) => ({ letter: l, tower: TOWER[i] }));
     posGroups = []; limGroups = [];
-    const main = buildJogInstance($('#dro'), $('#jogAxes'), '#mStep', '#mJogFeed');
+    const main = buildCockpit($('#mcDro'), $('#mcPads'));
     if (main) { posGroups.push(main.vals); limGroups.push(main.lamps); }
     // Zweite Instanz im Reiter „Schneiden" (unter dem Simulator), falls vorhanden.
     const cut = buildJogInstance($('#droCut'), $('#jogAxesCut'), '#mStepCut', '#mJogFeedCut');
@@ -955,6 +1052,7 @@
   // mit '~' fortgesetzt (das würde den abgebrochenen Schnitt weiterfahren!),
   // sondern per Soft-Reset der Puffer verworfen und anschließend mit $X entsperrt.
   let unblocking = null;
+  let stopSeq = 0;                 // zählt jeden Not-Halt
   function releaseBlock() {
     if (unblocking) return unblocking;            // parallele Jogs teilen sich einen Lauf
     const st = grbl.lastState || '';
@@ -984,19 +1082,25 @@
   // (z. B. "Horizontal" = X+Z, beide Portale gleich weit) ist dieser Weg um
   // Wurzel n laenger als der Weg je Achse — ohne Korrektur faehrt die Maschine
   // nur 1/Wurzel n des eingestellten Vorschubs (bei zwei Achsen 71 %).
+  // Diagonal (Pfeilkreuz im Reiter „Maschine") zählt der Weg des Portals, nicht der Weg
+  // je Achse: Korrektur nur für die Zahl der mitfahrenden PORTALE.
   function vecFeed(feed, letters) {
-    const n = (letters || []).length;
+    const L = getAxisLetters();
+    const n = new Set((letters || []).map(l => { const i = L.indexOf(l); return i < 0 ? l : i >> 1; })).size;
     return n > 1 ? feed * Math.sqrt(n) : feed;
   }
+  // sign: eine Zahl für alle Achsen oder je Achse eine (Diagonalfahrt).
+  const signOf = (sign, i) => (Array.isArray(sign) ? sign[i] : sign);
 
   // Einen Schritt in einer oder mehreren Achsen verfahren.
   async function jogStep(letters, sign, stepSel, feedSel) {
     const raw = parseFloat($(stepSel).value);
     if (!isFinite(raw) || raw === 0) return;      // leere/ungültige freie Eingabe -> nicht fahren
+    const seq = stopSeq;
     if (!(await releaseBlock())) return;          // Hold/Alarm zuerst auflösen
-    const step = raw * sign;
+    if (seq !== stopSeq) return;                  // Not-Halt inzwischen gedrückt
     const feed = parseFloat($(feedSel).value) || 500;
-    const parts = letters.map(l => `${l}${step.toFixed(3)}`).join(' ');
+    const parts = letters.map((l, i) => `${l}${(raw * signOf(sign, i)).toFixed(3)}`).join(' ');
     const resp = await grbl.send(`$J=G91 G21 ${parts} F${vecFeed(feed, letters)}`);
     if (typeof resp === 'string' && resp.startsWith('error'))
       log(T('Handfahrt abgelehnt: ') + resp, 'err');
@@ -1005,11 +1109,12 @@
   // Dauerfahrt: viele kleine Jogs nachschieben, solange gehalten wird. Das
   // await auf send() (ok erst bei freiem Puffer) drosselt die Rate von selbst.
   async function jogLoop(state, letters, sign, feedSel) {
+    const seq = stopSeq;
     if (!(await releaseBlock())) { state.active = false; return; }
-    while (state.active && grbl.connected) {
+    while (state.active && grbl.connected && seq === stopSeq) {
       const feed = parseFloat($(feedSel).value) || 500;
-      const dist = Math.max(feed / 60 * JOG_CHUNK_S, JOG_MIN_CHUNK) * sign;
-      const parts = letters.map(l => `${l}${dist.toFixed(3)}`).join(' ');
+      const dist = Math.max(feed / 60 * JOG_CHUNK_S, JOG_MIN_CHUNK);
+      const parts = letters.map((l, i) => `${l}${(dist * signOf(sign, i)).toFixed(3)}`).join(' ');
       const resp = await grbl.send(`$J=G91 G21 ${parts} F${vecFeed(feed, letters)}`, false);
       if (typeof resp === 'string' && resp.startsWith('error')) {
         state.active = false; log(T('Handfahrt abgelehnt: ') + resp, 'err'); break;
@@ -1019,11 +1124,18 @@
 
   // Knopf mit Handfahrt belegen: kurzes Tippen = ein Schritt, Halten = Dauer-
   // fahrt, die beim Loslassen (oder Verlassen des Knopfes) sanft stoppt.
-  function attachJog(btn, letters, sign, stepSel, feedSel) {
-    let holdTimer = null;
+  // axesOf/signsOf: fester Wert oder Funktion, die beim Drücken ausgewertet wird und bis
+  // zum Loslassen gilt (Pfeilkreuze: gekoppelt oder einzeln).
+  function attachJog(btn, axesOf, signsOf, stepSel, feedSel) {
+    let letters, sign;
+    let holdTimer = null, down = false;
     const state = { active: false };
     const start = (e) => {
       e.preventDefault();
+      if (e.button > 0) return;                    // nur linke Taste / Finger / Stift
+      down = true;
+      letters = typeof axesOf === 'function' ? axesOf() : axesOf;
+      sign = typeof signsOf === 'function' ? signsOf() : signsOf;
       // Ein Abbruch hier muss auch das folgende pointerup entwerten: sonst
       // loest stop() mangels laufender Dauerfahrt einen Einzelschritt aus.
       if (!grbl.connected) { state.blocked = true; alert(T('Erst mit der Maschine verbinden.')); return; }
@@ -1037,12 +1149,17 @@
       }, JOG_HOLD_MS);
     };
     const stop = () => {
+      // Loslassen zählt nur, wenn auf DIESEM Knopf gedrückt wurde. Sonst löste ein
+      // vom Nachbarpfeil herübergezogener Zeiger beim Loslassen einen Schritt aus.
+      if (!down) return;
+      down = false;
       if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
       if (state.blocked) { state.blocked = false; return; }
       if (state.active) { state.active = false; grbl.jogCancel(); }
       else { jogStep(letters, sign, stepSel, feedSel); }
     };
     const cancel = () => {
+      down = false;
       if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
       state.blocked = false;
       if (state.active) { state.active = false; grbl.jogCancel(); }
@@ -1051,6 +1168,7 @@
     btn.addEventListener('pointerup', stop);
     btn.addEventListener('pointerleave', cancel);
     btn.addEventListener('pointercancel', cancel);
+    window.addEventListener('blur', cancel);       // Fensterwechsel bei gehaltener Taste: anhalten
   }
 
   // Kennzeichnung unten mittig im 3D-Monitor: welches Programm (Tragfläche · Segment · Seite) liegt an.
@@ -1269,6 +1387,7 @@
     const lbl = $('#mConnLbl'); if (lbl) lbl.textContent = T('Verbindung · ') + p.name + T(' (Web Serial)');
     const setBtn = $('#mSettingsBtn'); if (setBtn) setBtn.textContent = p.name + T(' Einstellungen');
     const h2 = document.querySelector('#grblSettings .head h2'); if (h2) h2.textContent = T(p.settingsTitle);
+    if (window.EspFlash) window.EspFlash.label();
   }
 
   function setFirmware(id, opts) {
@@ -1354,6 +1473,7 @@
       if (st.pos && st.pos.length)
         grbl.lastMPos = st.isMPos ? st.pos.slice() : st.pos.map((v, i) => v + ((grbl._wco || [])[i] || 0));
       updateFreeButtons();
+      syncIdleOnly();
       $('#mStateText').textContent = st.state;
       $('#mStateDot').className = 'dot ' + (
         /Idle|Home|Check/.test(st.state) ? 'idle' :
@@ -1547,10 +1667,33 @@
     // Schrittweiten-Preset-Dropdown -> freies Zahlenfeld. Das Dropdown zeigt
     // IMMER die volle Liste (anders als eine gefilterte datalist); nach der Wahl
     // wird der Wert ins Feld übernommen und das Dropdown auf „▾" zurückgesetzt.
-    [['#mStepSel', '#mStep'], ['#mStepSelCut', '#mStepCut']].forEach(([selId, inpId]) => {
+    [['#mStepSelCut', '#mStepCut']].forEach(([selId, inpId]) => {
       const sel = $(selId), inp = $(inpId);
       if (sel && inp) sel.onchange = () => { if (sel.value) { inp.value = sel.value; sel.selectedIndex = 0; } };
     });
+
+    // Leitstand: Schrittweiten als Knöpfe, Handfahrt-Vorschub auch als Schieber.
+    {
+      const st = $('#mStep'), host = $('#mcSteps');
+      if (st && host) {
+        const mark = () => host.querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.textContent === +st.value));
+        ['0.1', '1', '5', '10', '50', '100'].forEach(v => {
+          const b = document.createElement('button'); b.type = 'button'; b.textContent = v;
+          b.onclick = () => { st.value = v; mark(); }; host.appendChild(b);
+        });
+        st.addEventListener('input', mark); mark();
+      }
+      const lk = $('#mLink');
+      if (lk) {
+        lk.checked = linked;
+        lk.addEventListener('change', () => {
+          linked = lk.checked; padLabels.forEach(f => f());
+          try { localStorage.setItem(LS_LINK, linked ? '1' : '0'); } catch (e) {}
+        });
+      }
+      const jf = $('#mJogFeed'), jr = $('#mJogFeedR');
+      if (jf && jr) { jr.oninput = () => { jf.value = jr.value; }; jf.addEventListener('input', () => { jr.value = jf.value; }); }
+    }
 
     buildAxes();
 
@@ -1600,6 +1743,7 @@
       if (!grbl.connected) { alert(T('Nicht verbunden.')); return; }
       const changed = Object.entries(setMap).filter(([, e]) => e.inp.value !== e.orig);
       if (!changed.length) { $('#setStatus').textContent = T('Keine Änderungen.'); return; }
+      if (yamlOnly()) return;
       let errs = 0;
       for (const [n, e] of changed) {
         e.tr.style.outline = '';
@@ -1761,7 +1905,7 @@
         $('#mPause').disabled = true;
         log(T('Auto-Pause (oben angekommen) bei Zeile ') + i + T('. „Fortsetzen" drücken.'), 'sys');
       };
-      grbl.stream(gcodeLines,
+      const run = grbl.stream(gcodeLines,
         (i, total) => {
           $('#mProg').value = i; $('#mProgText').textContent = `${i} / ${total}`;
           // Solange keine Position zugeordnet ist (z. B. abweichender Nullpunkt):
@@ -1775,7 +1919,10 @@
           const b = $('#mResume'); if (b) b.style.display = 'none';
           if (execIdx < 0) highlightProgLine(gcodeLines.length);   // sonst hebt trackExec am Ende auf
           log(T('Programm fertig.'), 'sys');
+          syncIdleOnly();
         });
+      syncIdleOnly();                             // sofort sperren, nicht erst mit dem nächsten Status
+      return run;
     }
     $('#mPause').onclick = () => {
       grbl.paused = !grbl.paused;
@@ -1802,6 +1949,20 @@
       log(T('Fortsetzen.'), 'sys');
     };
 
+    // Schaltausgang (Relais parallel zur Heizung): Der Soft-Reset schaltet nur den Heizungs-
+    // ausgang sicher ab, ein digitaler Ausgang (M62/M63, eigener Befehl) kann EIN bleiben.
+    // Deshalb danach ausdrücklich ausschalten; im Alarm nimmt GRBL das erst nach $X an.
+    async function relayOffAfterReset() {
+      const c = (window.App && App.state && App.state.cfg) || {};
+      const rel = c.relayOut && App.relayCmds ? App.relayCmds(c) : null;
+      if (!rel || !rel.off) return;
+      await new Promise(r => setTimeout(r, 400));
+      await grbl.send('$X');
+      const r = await grbl.send(rel.off);
+      if (typeof r === 'string' && r.startsWith('error'))
+        log(T('Schaltausgang ließ sich nicht ausschalten — Heizung am Netzteil trennen: ') + r, 'err');
+    }
+
     // Schnittabbruch: Bewegung SOFORT beenden (Soft-Reset leert den Puffer, der
     // Draht wird stromlos) und den Button „Fahren auf Nullpunkt" einblenden.
     { const abortBtn = $('#mAbort'); if (abortBtn) abortBtn.onclick = async () => {
@@ -1812,6 +1973,7 @@
       setTracking(false);                          // Monitor/Markierung bleiben an der Abbruchstelle
       syncOvUi();                                  // Soft-Reset -> Overrides wieder 100 %
       const gz = $('#mGoZero'); if (gz) gz.style.display = '';
+      await relayOffAfterReset();
       log(T('Schnitt sofort abgebrochen, Draht AUS. Zum Zurückfahren „Fahren auf Nullpunkt" drücken; die Handfahrt entsperrt die Steuerung automatisch.'), 'sys');
     }; }
 
@@ -1822,14 +1984,17 @@
       if (!grbl.connected) { alert(T('Erst mit der Maschine verbinden.')); return; }
       if (window.App && App.safetyOk && !App.safetyOk()) return;
       if (btn) btn.disabled = true;
+      const seq = stopSeq;                           // Not-Halt während der Fahrt: nichts mehr senden
       try {
         const [xL, yL, uL, vL] = getAxisLetters();
         grbl.streaming = false; grbl.paused = false;
         await releaseBlock();                        // Hold/Alarm auflösen (Soft-Reset + $X)
         await grbl.send('$X');                       // Alarm nach Soft-Reset quittieren
         await grbl.wire(0);                          // Draht sicher AUS
+        if (seq !== stopSeq) return;
         log(T('Fahre auf Nullpunkt … (erst X, dann Y)'), 'sys');
         await grbl.send(`G90 G0 ${xL}0 ${uL}0`);     // 1) horizontal auf 0
+        if (seq !== stopSeq) return;
         await grbl.send(`G90 G0 ${yL}0 ${vL}0`);     // 2) vertikal auf 0
       } finally {
         if (btn) btn.disabled = false;
@@ -1843,6 +2008,7 @@
     // Maschine irgendwo im Schaum — ein Klick löst den Hold auf (Soft-Reset
     // verwirft die Restbewegung, KEIN Weiterfahren mit '~') und bringt den
     // Draht stromlos auf den Nullpunkt zurück.
+    { const gm = $('#mGoZeroM'); if (gm) gm.onclick = () => goToZero(gm); }   // Reiter „Maschine"
     { const ez = $('#mEstopZero'); if (ez) ez.onclick = () => goToZero(ez); }
 
     // MDI (Konsolen im Schneiden- und Maschine-Menü)
@@ -2039,11 +2205,13 @@
         runFree(moves);
       };
       btn.parentElement.appendChild(panel);
+      if (panel.scrollIntoView) panel.scrollIntoView({ block: 'nearest' });
     }
     async function runFree(moves) {
       if (!grbl.connected || freeBusy) return;
       freeBusy = true; freeBtns.forEach(b => b.disabled = true);
       let hardVal = null;
+      const seq = stopSeq;
       try {
         // Aktuellen $21-Wert holen (ggf. Einstellungen nachladen).
         if (cachedSetting('21') == null) { try { await grbl.send('$$'); } catch (e) {} await new Promise(r => setTimeout(r, 500)); }
@@ -2066,6 +2234,7 @@
         await grbl.send('M5');                        // Draht sicher aus
         const feed = Math.min(parseFloat(($('#mJogFeed') || {}).value) || 300, 500);
         for (const m of moves) {
+          if (seq !== stopSeq) break;                 // Not-Halt
           log(T('Freifahren: ') + m.letter + (m.dist > 0 ? ' +' : ' ') + m.dist.toFixed(1) + ' mm', 'sys');
           const r = await grbl.send(`$J=G91 G21 ${m.letter}${m.dist.toFixed(3)} F${feed}`);
           if (typeof r === 'string' && r.startsWith('error')) { log(T('Freifahren fehlgeschlagen: ') + r, 'err'); break; }
@@ -2093,19 +2262,28 @@
     });
 
     // Not-Halt
-    $('#mEstop').onclick = () => {
-      grbl.streaming = false; grbl.paused = false;
-      grbl.feedHold(); grbl.wire(0);
-      grbl.flushPending('reset');                 // hängende ok-Quittung freigeben
-      log('!! FEED HOLD', 'err');
-      log(T('Die Steuerung steht in Hold. Die nächste Handfahrt löst den Zustand automatisch auf (Soft-Reset + $X).'), 'sys');
+    // Feed-Hold + Soft-Reset. Ein M5 allein genügt nicht: GRBL führt es erst aus, wenn die
+    // angehaltene Bewegung zu Ende ist — im Hold bliebe der stehende Draht also heiß. Der
+    // Soft-Reset schaltet den Heizungsausgang sofort ab und verwirft die Restbewegung.
+    $('#mEstop').onclick = async () => {
+      if (!grbl.connected) return;
+      stopSeq++;                                  // laufende Abläufe (Nullpunktfahrt, Freifahren) beenden
+      log(T('!! NOT-HALT: Achsen stopp, Draht AUS'), 'err');
+      $('#mWire').value = 0; $('#mWireVal').textContent = '0 %';
+      const b = $('#mResume'); if (b) b.style.display = 'none';
+      await grbl.abort();
+      setTracking(false); syncOvUi(); syncIdleOnly();
+      await relayOffAfterReset();
+      log(T('Programm verworfen. Die Position kann verloren sein — vor dem nächsten Schnitt Referenzfahrt machen oder Nullpunkt neu setzen.'), 'sys');
     };
   }
 
   /* Achsnamen haben sich in der Sidebar geändert -> DRO/Jog neu beschriften */
   function refreshAxes() {
     const letters = getAxisLetters();
-    if (letters.join() === axes.map(a => a.letter).join()) return;
+    // auch nach einem Sprachwechsel neu beschriften
+    const lang = window.I18N && I18N.getLang ? I18N.getLang() : '';
+    if (letters.join() === axes.map(a => a.letter).join() && lang === builtLang) return;
     buildAxes();
   }
 

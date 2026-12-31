@@ -663,7 +663,7 @@
     const tb = tbl();
     if (!tb.on) warn(g0.body, 'Die Maschine hat laut Einstellungen keinen Drehteller. Im Reiter „Maschine“ → „Drehteller (5. Achse)“ einschalten — erst dann gibt es die Quelle „Drehtisch“ im Reiter „Schneiden“.');
     hint(g0.body, T('Aus dem Reiter Maschine:') + ' ' + T('Achse') + ' ' + tb.axis + ' · ' + T('Tischmitte X') + ' ' + f1(tb.x) + ' mm · ' + T('Tisch-Oberkante Y') + ' ' + f1(tb.y) + ' mm');
-    btns(g0.body, [['Drehteller im Reiter Maschine einstellen …', () => App.switchView && App.switchView('machine')]]);
+    btns(g0.body, [['Drehteller im Reiter Maschine einstellen …', () => { if (App.switchView) App.switchView('machine'); if (App.machineSetup) App.machineSetup(true); }]]);
     boolRow(g0.body, 'Drehrichtung umkehren', () => c.invert, v => { c.invert = v; RD(); });
     num(g0.body, 'Vorschub (0 = aus Werkstoff)', () => c.feed, v => c.feed = v, { step: 10 });
     boolRow(g0.body, 'Abbrand berücksichtigen', () => c.kerfOn, v => { c.kerfOn = v; RD(); });

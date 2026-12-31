@@ -347,7 +347,7 @@
   a.dl{display:none}
 
   /* ---------- Maschinen-Ansicht (grblHAL) ---------- */
-  #machineView{overflow:auto;padding:12px}
+  #machineView{overflow:hidden;padding:8px;container:mc / size}
   #cutView{overflow:auto;padding:12px}
   #materialView,#matdbView{overflow:auto;padding:12px}
   /* Reiter „Fräse": gleiche Aufteilung wie „Schneiden" (Vorschau links, Bedienung rechts) */
@@ -468,7 +468,139 @@
   .jog-axes .col{display:flex;flex-direction:column;gap:5px}
   .jog-axes .col .name{text-align:center;font:13px Consolas,monospace;color:var(--accent2)}
   .jog-axes .col .tw{text-align:center;font-size:10px;color:var(--muted);margin-top:-3px}
-  #machineView input[type=range]{flex:1;accent-color:var(--wire)}
+  /* ---------- Reiter „Maschine": Leitstand (Bedienung | Programm | Simulation) ---------- */
+  .mc{display:grid;gap:8px;height:100%;min-height:0;grid-template-columns:356px minmax(300px,380px) minmax(0,1fr);
+    grid-template-rows:auto minmax(0,1fr)}
+  .mc .mcard{padding:8px 10px}
+  .mc .mcard>.lbl{margin-bottom:6px;font-size:10.5px}
+  .mc-top{grid-column:1 / -1;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .mc .mc-top>.lbl{margin:0}
+  .mc-top>.sp{flex:1}
+  .mc-left,.mc-mid,.mc-sim{min-width:0;min-height:0;display:flex;flex-direction:column;gap:8px}
+  .mc-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
+  .mc-scroll>*{flex:0 0 auto}
+  .mc-idle[inert]{opacity:.38}
+  /* Fenster „Maschineneinstellungen": Gruppen der Seitenleiste in zwei Spalten */
+  #machSetup .modal{width:min(1080px,100%);height:88vh}
+  #machSetup .modal>.body{flex:1;min-height:0;padding:0;overflow-y:auto}
+  #machSetup #side{overflow:visible;border:0;padding:12px;columns:2 400px;column-gap:14px}
+  #machSetup #side>*{break-inside:avoid}
+  /* FluidNC auf ESP32 (espflash.js) */
+  #espFlash .modal{width:min(640px,100%)}
+  #espFlash h3{font-size:13px;margin:14px 0 6px}
+  #espFlash .esp-mode{display:flex;gap:9px;align-items:flex-start;margin:7px 0;cursor:pointer}
+  #espFlash .esp-mode input{flex:none;margin-top:2px}
+  #espFlash progress{width:100%;margin:6px 0;display:none}
+  #espFlash.busy progress{display:block}
+  #espFlash .esp-hint{font-size:12px;color:var(--muted);margin:4px 0}
+  #espStep{margin-top:10px}
+  #espResult div{margin:4px 0}
+  #espFlash .esp-ok{color:var(--good,#4cc38a)} #espFlash .esp-bad{color:var(--bad)}
+  #espLog{max-height:180px;overflow:auto;font-size:11px;white-space:pre-wrap;margin:6px 0 0}
+  /* Start / Pause / Abbruch */
+  .mc-run .runrow{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 7px !important}
+  .mc-run .runrow button{min-height:36px;font-size:13px;font-weight:700}
+  .mc-run .runrow .sp,.mc-run #mFeedText{display:none}
+  .mc-run #mAbort,.mc-run #mResume{grid-column:1 / -1}
+  .mc-run #mGoZero{display:none !important}   /* hier: Feld Nullpunkt */
+  .mc-run #mProgText{position:absolute;right:0;bottom:-20px;margin:0;line-height:1}
+  .mc-run [data-dock]{position:relative}
+  .mc-run .runrow{position:relative}
+  .mc-run #mProg{display:block;width:calc(100% - 90px)}
+  /* Position: je Portal zwei Zeilen */
+  .mc-dro{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .mc-tw{border:1px solid var(--line);border-radius:6px;padding:5px 7px;min-width:0}
+  .mc-tw.rot{grid-column:1 / -1}
+  .mc-tw>h4{margin:0 0 3px;font-size:11px;font-weight:600;color:var(--muted)}
+  .mc-ax{display:grid;grid-template-columns:16px 1fr 11px;gap:6px;align-items:center;margin-top:3px}
+  .mc-ax>b{font:700 15px Consolas,monospace;color:var(--accent)}
+  .mc-ax .val{font:600 19px/1 Consolas,"Cascadia Code",monospace;color:#ffb454;background:#05070a;border-radius:4px;
+    padding:5px 7px;text-align:right}
+  .mc-ax .lim-txt{display:none}
+  .mc-ax .lim-dot{display:block;width:10px;height:10px;border-radius:50%;background:#25a244;border:1px solid #3fd15f}
+  .mc-ax .ax-lim.on .lim-dot{background:#ff3b30;border-color:#ff6b60;box-shadow:0 0 8px rgba(255,59,48,.85)}
+  .mc-speed{display:flex;gap:6px;align-items:baseline;font-size:11px;color:var(--muted);padding:6px 2px 0}
+  .mc-speed b{margin-left:auto;font:600 16px/1 Consolas,monospace;color:var(--txt)}
+  /* Pfeilkreuze */
+  .mc-pads{display:flex;justify-content:space-around;gap:6px;margin:5px 0}
+  .mc-pad>h4{margin:0 0 4px;text-align:center;font-size:11px;font-weight:600;color:var(--muted)}
+  .mc-link{display:flex;align-items:center;justify-content:center;gap:7px;margin:7px 0;font-size:12.5px;cursor:pointer}
+  .mc-link input{width:16px;height:16px;margin:0;accent-color:var(--accent)}
+  .mc-link:has(:checked){color:var(--accent)}
+  .mc-cross{display:grid;grid-template-columns:repeat(3,33px);grid-auto-rows:33px;gap:3px}
+  .mc-cross button{padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--accent);
+    font:600 9px/1 Consolas,monospace;border-radius:5px;touch-action:none;user-select:none}
+  .mc-cross button:active,.mc-rot button:active{background:var(--accent);color:#06101c}
+  .mc-cross svg{width:16px;height:16px;fill:currentColor;display:block}
+  .mc-cross .diag{opacity:.75}
+  .mc-rot{display:flex;gap:4px;align-items:center;margin-bottom:8px}
+  .mc-rot span{margin-right:auto;font-size:11px;color:var(--muted)}
+  .mc-line{display:grid;grid-template-columns:122px 56px minmax(0,1fr);gap:6px;align-items:center;margin-top:5px;font-size:11.5px}
+  .mc-line input[type=number]{width:100%}
+  .mc-line input[type=range]{width:100%;min-width:0;accent-color:var(--accent)}
+  .mc-steps{display:flex;gap:2px}
+  .mc-steps button{flex:1;padding:4px 0;font-size:11px;min-width:0}
+  .mc-steps button.on{background:var(--accent);border-color:var(--accent);color:#06101c;font-weight:700}
+  .mc-tip{font-size:10.5px;color:var(--muted);margin-top:6px}
+  .mc-wire{display:flex;gap:8px;align-items:center}
+  .mc-wire .mc-idle{flex:1;min-width:0;display:flex;gap:8px;align-items:center}
+  .mc-wire input[type=range]{flex:1;min-width:0;accent-color:var(--wire)}
+  .mc-wire .wire-val{min-width:48px;font-size:15px}
+  .mc-btns{display:grid;gap:6px}
+  .mc-btns .mc-idle{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .mc-btns button{padding:5px;font-size:12px}
+  /* Not-Halt: immer sichtbar, scrollt nie mit */
+  .mc-stop{flex:0 0 auto}
+  .mc-stop .estop{padding:11px 4px;font-size:13px;letter-spacing:.06em}
+  .mc-stop #mEstopZero{display:none}          /* hier: „Fahren auf Nullpunkt" im Feld Nullpunkt */
+  .mc-stop .hint{font-size:10px;margin:4px 0 0}
+  .mc-stop .hint~*{display:none}
+  /* Programm */
+  .mc-prog{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow-y:auto}
+  .mc-progview{flex:1 1 120px;min-height:120px;display:flex}
+  #machineView #mProgView{height:auto;min-height:0;margin:0;resize:none}
+  .mc .cutsource{padding:0;border:0;background:none;margin-bottom:8px}
+  .mc .cutsource-label{display:none}
+  .mc .cutsource .mrow{margin-top:0 !important;margin-bottom:6px;gap:6px}
+  .mc .cutsource-select{flex:1;min-width:0;width:100%}
+  .mc .cutsource-btn{flex:1;font-size:12.5px;min-height:32px;padding:5px 10px}
+  .mc .cutsource input[type=file]{max-width:100%;font-size:11.5px;border:0 !important;padding:0 !important}
+  .mc .ovrt{margin-top:7px;font-size:11.5px}
+  .mc .ovrow{gap:4px 7px;grid-template-columns:auto minmax(0,1fr) auto}
+  .mc .ovrow .ovnum{font-size:11px;text-align:right}
+  .mc .ovrow .ovnum input{width:56px;font-size:13px}
+  .mc .ovrow #mOv100{grid-column:1 / -1;grid-row:auto;justify-self:end;padding:4px 9px;font-size:11.5px}
+  .mc [data-dock="ov"]>.hint,.mc [data-dock="ov"]>.hint~*,.mc [data-dock="sim"]>.hint,.mc [data-dock="sim"]>.hint~*{display:none}
+  .mc-cons{flex:0 0 auto}
+  .mc-cons .grblConsole{height:96px}
+  /* Simulation: der ganze Rest */
+  .mc-sim .mcard-sim{flex:1 1 auto;min-height:0;height:auto}
+  .mc-sim .msim{min-height:0}
+  @container mc (max-width:1239px){
+    .mc{grid-template-columns:356px minmax(0,1fr);grid-template-rows:auto minmax(0,3fr) minmax(0,2fr)}
+    .mc .mc-top>.lbl{display:none}
+    .mc-left{grid-row:2 / span 2}
+    .mc-sim{grid-column:2;grid-row:2}
+    .mc-mid{grid-column:2;grid-row:3;flex-direction:row}
+    .mc-mid>*{flex:1 1 0;min-width:0}
+    .mc-cons{display:flex;flex-direction:column}
+    .mc-cons .grblConsole{flex:1 1 auto;height:auto;min-height:0}
+  }
+  @container mc (max-height:620px){ .mc-cons .grblConsole{height:52px} }
+  /* Schmales Fenster (Tablet hochkant): alles untereinander, Not-Halt bleibt unten kleben */
+  @container mc (max-width:759px){
+    .mc{display:flex;flex-direction:column;overflow-y:auto}
+    .mc>*,.mc-scroll>*{flex:0 0 auto}
+    .mc-left,.mc-scroll{display:contents}
+    .mc-top,.mc-run{order:-2}
+    .mc-sim{order:-1;height:55vh}
+    .mc-mid{display:block}
+    .mc-mid>*{margin-bottom:8px}
+    .mc-progview{flex:none}
+    #machineView #mProgView{height:240px}
+    .mc-cons .grblConsole{height:120px}
+    .mc-stop{order:9;position:sticky;bottom:0;z-index:5;background:var(--bg);padding:4px 0}
+  }
   .wire-val{font:18px Consolas,monospace;min-width:52px;text-align:right;color:var(--accent2)}
   .ovrow{display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:4px 10px}
   .ovrow input[type=range]{width:100%;min-width:0;accent-color:var(--accent2)}
@@ -1495,89 +1627,98 @@
         </div>
       </div>
 
+      <!-- Reiter „Maschine": Leitstand auf einer Seite. Links Bedienung, Mitte Programm, rechts 3D-Simulation.
+           Die Felder mit data-dockslot sind leer: Simulation, Programmquelle, Programmtext, Start/Pause/Abbruch,
+           Regler und Not-Halt gibt es nur EINMAL (im Reiter „Schneiden", data-dock). App.dockCut (cutpanel.js)
+           hängt sie beim Reiterwechsel um — so steuern beide Reiter denselben Schnitt. -->
       <div class="view" id="machineView">
-        <div class="mwrap">
+        <div class="mc">
 
-          <div class="mcard">
+          <div class="mcard mc-top">
             <span class="lbl" id="mConnLbl">Verbindung · grblHAL (Web Serial)</span>
-            <div class="mrow">
-              <label class="mfield">Steuerung
-                <select id="mFirmware">
-                  <option value="grblhal">grblHAL</option>
-                  <option value="mega5x">Mega 5X (grbl-mega-5x)</option>
-                </select>
-              </label>
-              <label class="mfield">Baudrate
-                <select id="mBaud">
-                  <option>115200</option><option>250000</option><option>57600</option>
-                </select>
-              </label>
-              <div class="sp"></div>
-              <div class="mhead"><span id="mStateDot" class="dot"></span><span id="mStateText">getrennt</span></div>
-              <button class="primary" id="mConnect">Port wählen &amp; verbinden</button>
-              <button id="mSettingsBtn">GRBL Einstellungen</button>
-            </div>
-            <div class="hint" id="mSerialNote"></div>
+            <select id="mFirmware" title="Steuerung">
+              <option value="grblhal">grblHAL</option>
+              <option value="mega5x">Mega 5X (grbl-mega-5x)</option>
+              <option value="fluidnc">FluidNC (ESP32)</option>
+            </select>
+            <select id="mBaud" title="Baudrate">
+              <option>115200</option><option>250000</option><option>57600</option>
+            </select>
+            <button class="primary" id="mConnect">Port wählen &amp; verbinden</button>
+            <div class="mhead"><span id="mStateDot" class="dot"></span><span id="mStateText">getrennt</span></div>
+            <span class="hint" id="mSerialNote"></span>
+            <div class="sp"></div>
+            <div class="mc-idle"><button id="mSetupBtn" title="Geometrie, Grenzen, Achsen, Homing und Steuerungswerte. Während eines Schnitts gesperrt.">⚙ Maschineneinstellungen</button></div>
           </div>
 
-          <div class="mcard">
-            <span class="lbl">Position (relativ zum Nullpunkt, mm)</span>
-            <div class="dro" id="dro"></div>
-            <div class="dro-feed" title="Aktuelle Ist-Geschwindigkeit (Bahngeschwindigkeit des schnelleren Portals)"><span class="lbl">Geschwindigkeit</span><span class="val" data-feednow>—</span><span class="unit">mm/min</span></div>
-            <div class="mrow" style="margin-top:10px">
-              <button id="mHome">Referenzfahrt (Homing)</button>
-              <button id="mHomeStop" style="display:none">⏹ Referenzfahrt stoppen</button>
-              <button id="mUnlock">Alarm/Fehler quittieren ($X)</button>
-              <button id="mFree" style="display:none">Endschalter freifahren</button>
-              <span class="hint">Fährt alle Achsen auf ihre Endschalter und referenziert den Maschinennullpunkt automatisch ($H). Erfordert eingebaute Referenzschalter und aktiviertes Homing ($22=1). Der Draht bleibt dabei AUS. „Referenzfahrt stoppen" bricht die laufende Fahrt sofort ab (Soft-Reset). „Alarm/Fehler quittieren" hebt eine Alarm-Sperre auf ($X), z. B. nach Endschalter-Auslösung oder abgebrochenem Homing. „Endschalter freifahren" erscheint, solange ein Endschalter gedrückt ist: Hard-Limits werden kurz abgeschaltet, die Achse fährt vom Schalter weg, danach werden die Hard-Limits wieder eingeschaltet.</span>
+          <div class="mc-left">
+            <div class="mc-scroll">
+              <div class="mcard mc-run" data-dockslot="run"></div>
+
+              <div class="mcard">
+                <span class="lbl">Position und Handfahrt</span>
+                <div class="mc-dro" id="mcDro"></div>
+                <div class="mc-speed" title="Aktuelle Ist-Geschwindigkeit (Bahngeschwindigkeit des schnelleren Portals)"><span>Geschwindigkeit</span><b data-feednow>—</b><span>mm/min</span></div>
+                <div class="mc-idle">
+                  <div class="mc-pads" id="mcPads"></div>
+                  <label class="mc-link" title="EIN: Beide Portale fahren gemeinsam gleich weit, egal welches Kreuz gedrückt wird. AUS: Jedes Kreuz fährt nur sein Portal."><input type="checkbox" id="mLink" checked> Bewegung gekoppelt halten</label>
+                  <div class="mc-line">
+                    <label for="mStep">Schritt [mm]</label>
+                    <input id="mStep" type="number" value="1" min="0.01" step="any">
+                    <div class="mc-steps" id="mcSteps"></div>
+                  </div>
+                  <div class="mc-line">
+                    <label for="mJogFeed">Vorschub [mm/min]</label>
+                    <input id="mJogFeed" type="number" value="500" min="1">
+                    <input id="mJogFeedR" type="range" min="50" max="3000" step="50" value="500" aria-label="Vorschub [mm/min]">
+                  </div>
+                </div>
+                <div class="mc-tip">Kurz drücken = ein Schritt · Halten = fahren bis zum Loslassen</div>
+              </div>
+
+              <div class="mcard">
+                <span class="lbl">Drahtheizung · M3 S / M5</span>
+                <div class="mc-wire">
+                  <div class="mc-idle"><input id="mWire" type="range" min="0" max="100" value="0" aria-label="Drahtheizung"><span class="wire-val" id="mWireVal">0 %</span><button id="mWireSet">Setzen</button></div>
+                  <button id="mWireOff">AUS</button>
+                </div>
+              </div>
+
+              <div class="mcard">
+                <span class="lbl">Nullpunkt</span>
+                <div class="mc-btns">
+                  <div class="mc-idle">
+                    <button class="primary" id="mSetHome" title="Setzt die aktuelle Draht-/Portalposition als Maschinennullpunkt (X0/Y0). Die Anzeige springt danach auf 0 — Bezugspunkt für alle Programme.">⌖ Nullpunkt hier setzen</button>
+                    <button id="mGoZeroM" title="Schaltet den Draht aus und fährt erst horizontal, dann vertikal auf den Nullpunkt. Löst vorher einen Not-Halt auf (Soft-Reset + $X).">⌂ Fahren auf Nullpunkt</button>
+                    <button id="mHome" title="Fährt alle Achsen auf ihre Endschalter und referenziert den Maschinennullpunkt automatisch ($H). Erfordert eingebaute Referenzschalter und aktiviertes Homing ($22=1). Der Draht bleibt dabei AUS.">Referenzfahrt (Homing)</button>
+                    <button id="mUnlock" title="Hebt eine Alarm-Sperre auf ($X), z. B. nach Endschalter-Auslösung oder abgebrochenem Homing.">Alarm quittieren ($X)</button>
+                  </div>
+                  <button class="btn-stop" id="mHomeStop" style="display:none">⏹ Referenzfahrt stoppen</button>
+                  <button id="mFree" style="display:none" title="Erscheint, solange ein Endschalter gedrückt ist: Hard-Limits werden kurz abgeschaltet, die Achse fährt vom Schalter weg, danach werden die Hard-Limits wieder eingeschaltet.">Endschalter freifahren</button>
+                </div>
+              </div>
             </div>
-            <div class="mrow" style="margin-top:10px">
-              <button class="primary" id="mSetHome">Nullpunkt setzen (Set Home)</button>
-              <span class="hint">Setzt die aktuelle Draht-/Portalposition als Maschinennullpunkt (X0/Y0). Die Anzeige springt danach auf 0 — Bezugspunkt für alle Programme.</span>
+            <div class="mc-stop" data-dockslot="estop"></div>
+          </div>
+
+          <div class="mc-mid">
+            <div class="mcard mc-prog">
+              <span class="lbl">Programm</span>
+              <div data-dockslot="source"></div>
+              <div class="mc-progview" data-dockslot="prog"></div>
+              <div data-dockslot="ov"></div>
+            </div>
+            <div class="mcard mc-cons">
+              <span class="lbl">Konsole</span>
+              <div id="mConsole2" class="grblConsole"></div>
+              <div class="mrow" style="margin-top:6px">
+                <input id="mMdi2" type="text" class="sp" placeholder="Befehl eingeben (z. B. G0 X10) …">
+                <button id="mMdiSend2">Senden</button>
+              </div>
             </div>
           </div>
 
-          <div class="mcard">
-            <span class="lbl">Handfahrt</span>
-            <div class="mrow" style="margin-bottom:10px">
-              <label class="mfield">Schritt [mm]
-                <span class="stepcombo">
-                  <input id="mStep" type="number" value="1" min="0.01" step="any" style="width:78px">
-                  <select id="mStepSel" class="stepsel" title="Vorschlag wählen" aria-label="Schrittweite wählen">
-                    <option value="" selected>▾</option>
-                    <option>0.1</option><option>1</option><option>5</option><option>10</option>
-                    <option>50</option><option>100</option><option>150</option><option>200</option>
-                    <option>250</option><option>300</option><option>350</option>
-                  </select>
-                </span>
-              </label>
-              <label class="mfield">Vorschub [mm/min]
-                <input id="mJogFeed" type="number" value="500" min="1" style="width:110px">
-              </label>
-            </div>
-            <div class="jog-axes" id="jogAxes"></div>
-          </div>
-
-          <div class="mcard">
-            <span class="lbl">Drahtheizung · M3 S / M5</span>
-            <div class="mrow">
-              <input id="mWire" type="range" min="0" max="100" value="0">
-              <span class="wire-val" id="mWireVal">0 %</span>
-              <button id="mWireSet">Setzen</button>
-              <button id="mWireOff">AUS</button>
-            </div>
-            <div class="hint">Stellsignal am Spindel-PWM-Ausgang. Duty = S / $30.</div>
-          </div>
-
-          <div class="mcard">
-            <span class="lbl">Konsole</span>
-            <div id="mConsole2" class="grblConsole"></div>
-            <div class="mrow" style="margin-top:9px">
-              <input id="mMdi2" type="text" class="sp" placeholder="Befehl eingeben (z. B. G0 X10) …">
-              <button id="mMdiSend2">Senden</button>
-            </div>
-          </div>
-
+          <div class="mc-sim" data-dockslot="sim"></div>
         </div>
       </div>
 
@@ -1585,7 +1726,7 @@
         <div class="mwrap cutwrap">
 
           <div class="cutcol cutcol-sim">
-            <div class="mcard mcard-sim">
+            <div class="mcard mcard-sim" data-dock="sim">
               <span class="lbl">3D-Simulation</span>
               <div class="msim"><canvas id="cSimM"></canvas><div class="simctx" id="simMCtx"></div></div>
               <div class="mrow" style="margin-top:8px">
@@ -1642,7 +1783,7 @@
           <div class="cutcol cutcol-ctrl">
             <div class="mcard">
               <span class="lbl">Programm</span>
-              <div class="cutsource">
+              <div class="cutsource" data-dock="source">
                 <label class="cutsource-label" for="cutSource">G-Code-Quelle wählen</label>
                 <div class="mrow">
                   <select id="cutSource" class="cutsource-select">
@@ -1665,8 +1806,9 @@
                   <span id="mFileInfo" class="hint">kein Programm geladen</span>
                 </div>
               </div>
-              <div id="mProgView" data-empty="Übernommenes Programm erscheint hier …"></div>
-              <div class="mrow" style="margin-bottom:9px">
+              <div id="mProgView" data-dock="prog" data-empty="Übernommenes Programm erscheint hier …"></div>
+              <div data-dock="run">
+              <div class="mrow runrow" style="margin-bottom:9px">
                 <button class="btn-go" id="mStart" disabled>Start</button>
                 <button id="mPause" disabled>Pause</button>
                 <button class="primary" id="mResume" style="display:none">▶ Fortsetzen</button>
@@ -1677,6 +1819,8 @@
                 <span id="mProgText" class="hint">0 / 0</span>
               </div>
               <progress id="mProg" value="0" max="1"></progress>
+              </div>
+              <div data-dock="ov">
               <label class="ovrt" title="AUS: Zeilen werden paketweise vorausgeschickt (füllt den Empfangspuffer der Steuerung, läuft am ruhigsten). EIN: jede Zeile erst nach dem ok der vorigen — weniger Vorlauf, die Regler für Vorschub und Heizung sind nur dann bedienbar."><input type="checkbox" id="mRealtime"> Echtzeit senden (Zeile für Zeile) — Regler aktiv</label>
               <label class="ovrt" style="margin-top:4px" title="EIN: der 3D-Monitor zeigt während des Schnitts die tatsächlich gefahrene Stelle (aus der Maschinenposition). AUS: der Monitor bleibt während des Schnitts stehen und wird nicht gezeichnet (spart Rechenzeit). Jederzeit umschaltbar."><input type="checkbox" id="mMonFollow" checked> 3D-Simulation während des Schnitts</label>
               <div class="ovrow" style="margin-top:6px">
@@ -1689,6 +1833,7 @@
                 <button id="mOv100" title="Vorschub und Heizung wieder auf die Werte aus dem G-Code setzen">G-Code-Werte</button>
               </div>
               <div class="hint">Regler nur bei „Echtzeit senden". Echte Werte der gerade gesendeten Zeile, verstellbar während des Schnitts; Koordinaten (und Abbrand) bleiben unverändert. Vorschub: die F-Werte der folgenden Zeilen werden umgeschrieben — wirkt nach den Zeilen, die die Steuerung schon geplant hat. Heizung: wirkt sofort. Begrenzt durch $110… bzw. $30.</div>
+              </div>
             </div>
 
             <div class="mcard">
@@ -1700,11 +1845,13 @@
               </div>
             </div>
 
-            <button class="estop" id="mEstop"><span>■ NOT-HALT — FEED HOLD</span></button>
+            <div data-dock="estop">
+            <button class="estop" id="mEstop"><span>■ NOT-HALT — DRAHT AUS</span></button>
             <button class="primary" id="mEstopZero" style="width:100%;margin-top:8px"
                     title="Löst den Feed-Hold auf (Soft-Reset + $X), schaltet den Draht aus und fährt erst horizontal, dann vertikal auf den Nullpunkt.">⌂ Nach Not-Halt: Fahren auf Nullpunkt</button>
             <div class="hint" style="text-align:center">
               Ersetzt keinen hardwareseitigen Not-Aus. Draht &amp; Motoren müssen physisch abschaltbar bleiben.
+            </div>
             </div>
           </div>
 
@@ -1712,6 +1859,19 @@
       </div>
       <div class="stat" id="stat"></div>
     </div>
+  </div>
+</div>
+<!-- Maschineneinstellungen: nimmt im Reiter „Maschine" die Seitenleiste (#side) auf (App.machineSetup, cutpanel.js) -->
+<div class="modal-backdrop" id="machSetup">
+  <div class="modal">
+    <div class="head">
+      <h2>Maschineneinstellungen</h2>
+      <div class="sp" style="flex:1"></div>
+      <button id="mSettingsBtn">GRBL Einstellungen</button>
+      <button class="close-x" id="machSetupX" title="Schließen">×</button>
+    </div>
+    <div class="body" id="machSetupBody"></div>
+    <div class="foot"><div class="mrow"><span class="hint">Änderungen gelten sofort.</span><div class="sp"></div><button class="primary" id="machSetupOk">Fertig</button></div></div>
   </div>
 </div>
 <!-- GRBL-Einstellungen: Settings-Menü des Boards ($$) -->
@@ -1920,8 +2080,8 @@
   </div>
   <div class="body"><canvas id="cSeg3d"></canvas></div>
 </div>
-<script src="i18n.js?v=20261231it2"></script>
-<script src="i18n_it.js?v=20261231it2"></script>
+<script src="i18n.js?v=20261231esp1"></script>
+<script src="i18n_it.js?v=20261231esp1"></script>
 <script src="theme.js?v=20261017c"></script>
 <script src="safety.js?v=20261022tr2"></script>
 <script src="airfoil.js?v=20261010despike"></script>
@@ -1938,7 +2098,7 @@
 <script src="hotwire_gcode.js?v=20261226nose1"></script>
 <script src="sweeprot.js?v=20261126swmin"></script>
 <script src="earcut.js?v=20261004gerade2"></script>
-<script src="grbl.js?v=20261129frcon"></script>
+<script src="grbl.js?v=20261231esp1"></script>
 <script src="viewcube.js?v=20261005home"></script>
 <script src="sim3d.js?v=20261231it1"></script>
 <script src="simmodel.js?v=20261004gerade2"></script>
@@ -1946,7 +2106,7 @@
 <script src="occt_wasm.js?v=20261018asm"></script>
 <script src="model3d.js?v=20261031ecken2"></script>
 <script src="model3d_gcode.js?v=20261025wn"></script>
-<script src="core.js?v=20261126swmin"></script>
+<script src="core.js?v=20261231ax1"></script>
 <script src="cad.js?v=20261231it1"></script>
 <script src="cadpdf.js?v=20261224exp1"></script>
 <script src="gcode.js?v=20261224exp1"></script>
@@ -2040,6 +2200,9 @@
 <script src="profedit.js?v=20261231it1"></script>
 <script src="tabmenu.js?v=20261226e"></script>
 <script src="undo.js?v=20261226e"></script>
+<script src="esptool_lib.js?v=20261231esp1"></script>
+<script src="fluidnc_fw.js?v=20261231esp1"></script>
+<script src="espflash.js?v=20261231esp1"></script>
 <script src="app.js?v=20261231it1"></script>
 </body>
 </html>
