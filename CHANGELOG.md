@@ -8,7 +8,7 @@ Neueste Einträge oben.
 
 ### Reiter „Maschine“ neu: alles auf einer Seite (2026-12-31)
 - **3D-Simulation im Reiter „Maschine“**, auch während des Schnitts. Links die Bedienung, in der Mitte Programm, Regler und Konsole, rechts groß die Simulation. Simulation, Programm, Start/Pause/Abbruch und Not-Halt sind dieselben Elemente wie im Reiter „Schneiden“; der Wechsel zwischen beiden Reitern ist jederzeit möglich, auch im laufenden Schnitt.
-- **Handfahrt mit Pfeilkreuzen** für linkes Portal, beide Portale und rechtes Portal, neu auch diagonal. Schrittweiten als Knöpfe, Vorschub zusätzlich als Schieber.
+- **Handfahrt mit zwei Pfeilkreuzen** (linkes und rechtes Portal), neu auch diagonal. Mit dem Häkchen **Bewegung gekoppelt halten** (Vorgabe: ein) fahren beide Portale gemeinsam, egal welches Kreuz gedrückt wird. Schrittweiten als Knöpfe, Vorschub zusätzlich als Schieber.
 - **Sperre während des Schnitts:** Handfahrt, Nullpunkt, Referenzfahrt und das Einschalten der Heizung sind im Reiter „Maschine“ gesperrt, solange ein Schnitt läuft oder pausiert. Not-Halt, Abbruch und Heizung AUS bleiben frei; der Not-Halt ist immer sichtbar.
 - **Neu: „Fahren auf Nullpunkt“** steht dort jederzeit bereit. **Seitenleiste** lässt sich ausblenden.
 - **Behoben (alle Handfahrt-Knöpfe):** Wurde die Maus auf einem Knopf gedrückt und auf einem anderen losgelassen, fuhr der andere einen Schritt. Rechtsklick löst keine Fahrt mehr aus, und beim Fensterwechsel mit gedrückter Taste hält die Dauerfahrt an.

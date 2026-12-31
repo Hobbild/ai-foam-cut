@@ -455,8 +455,9 @@ heating OFF stay available. **◧ Side panel** hides the settings on the left.
 **Card "Jogging":**
 - **Step [mm]** – 0.1 / 1 / 5 / 10 / 50 / 100 or any value.
 - **Feed [mm/min]** – jog speed.
-- **Arrow pads** – left tower, both towers, right tower, also diagonally. Tap = one
-  step, hold = move until released.
+- **Arrow pads** – left and right tower, also diagonally. Tap = one step, hold = move
+  until released. **Keep movement linked** moves both towers together, whichever
+  pad is pressed.
 
 **Card "Wire heating · M3 S / M5":**
 - **Slider (0–100 %)** – heating power. **Set** – apply (`M3 S`). **OFF** –

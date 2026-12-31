@@ -732,7 +732,7 @@ Der Leitstand für den Schnitt: links die Bedienung, in der Mitte Programm und K
 - **Vorschub-Modus (G94 / G93)** – bei G94 ist F eine Geschwindigkeit in mm/min, und jede Steuerung legt selbst fest, auf welche Achsen sie sich bezieht. Stimmen eingestellter und tatsächlicher Vorschub nicht überein (und damit auch der Abbrand nicht), ist G93 (Inverse Time) der saubere Weg, sofern die Steuerung es beherrscht.
 - **Verbindung** – Steuerung (*grblHAL* oder *Mega 5X*), Baudrate, **Port wählen & verbinden**. Die Verbindung läuft über Web Serial, im Programmfenster ohne weitere Treiber.
 - **Nullpunkt hier setzen**, **Fahren auf Nullpunkt**, **Referenzfahrt**, **Alarm quittieren**.
-- **Handfahrt** – drei Pfeilkreuze: linkes Portal, beide gemeinsam, rechtes Portal, auch diagonal. Kurz drücken fährt einen Schritt, Halten fährt bis zum Loslassen. Schrittweite und Vorschub stehen darunter.
+- **Handfahrt** – zwei Pfeilkreuze: linkes und rechtes Portal, auch diagonal. Mit **Bewegung gekoppelt halten** fahren beide Portale gemeinsam, egal welches Kreuz gedrückt wird. Kurz drücken fährt einen Schritt, Halten fährt bis zum Loslassen. Schrittweite und Vorschub stehen darunter.
 - **Drahtheizung** – Schieberegler, *Setzen* und *AUS*.
 - **GRBL-Einstellungen ($$)** – alle Einstellungen der Steuerung (Schritte/mm, Beschleunigung, Homing, Endschalter, Achsrichtungen …) direkt aus dem Programm lesen und ändern.
 - **Konsole** – beliebige Befehle an die Steuerung schicken.

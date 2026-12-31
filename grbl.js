@@ -927,9 +927,13 @@
     return { vals, lamps };
   }
 
-  // Leitstand im Reiter „Maschine": Position je Portal, darunter Pfeilkreuze (links / beide / rechts)
-  // mit Diagonalen. Rückgabe wie buildJogInstance.
+  // Leitstand im Reiter „Maschine": Position je Portal, darunter je Portal ein Pfeilkreuz
+  // mit Diagonalen. Gekoppelt (Häkchen #mLink) fahren beide Portale gleich, egal welches Kreuz gedrückt wird. Rückgabe wie buildJogInstance.
   const ARROW = deg => `<svg viewBox="0 0 16 16" aria-hidden="true"><path transform="rotate(${deg} 8 8)" d="M8 1l6 7h-4v7H6V8H2z"/></svg>`;
+  // Gekoppelte Handfahrt: Vorgabe EIN — beide Portale fahren gleich, der Draht bleibt parallel.
+  const LS_LINK = 'hotwire-jogLinked';
+  let linked = true, padLabels = [];
+  try { linked = localStorage.getItem(LS_LINK) !== '0'; } catch (e) {}
   function buildCockpit(droEl, padEl) {
     if (!droEl || !padEl) return null;
     droEl.innerHTML = ''; padEl.innerHTML = '';
@@ -949,29 +953,33 @@
     tower(T('Portal links'), [0, 1]); tower(T('Portal rechts'), [2, 3]);
     if (axes[4]) tower(T('Drehteller'), [4], ' rot');
 
-    const pad = (title, H, V, cls) => {
-      const p = document.createElement('div'); p.className = 'mc-pad' + (cls || '');
+    const [xL, yL, xR, yR] = axes.map(a => a.letter);
+    const pad = (title, h0, v0) => {
+      const p = document.createElement('div'); p.className = 'mc-pad';
       const h = document.createElement('h4'); h.textContent = title; p.appendChild(h);
       const c = document.createElement('div'); c.className = 'mc-cross';
       [[-1, 1, 315], [0, 1, 0], [1, 1, 45], [-1, 0, 270], null, [1, 0, 90], [-1, -1, 225], [0, -1, 180], [1, -1, 135]].forEach(m => {
         if (!m) { c.appendChild(document.createElement('span')); return; }
         const [dx, dy, deg] = m, sg = d => (d > 0 ? '+' : '−');
-        const moves = (dx ? H.map(l => [l, dx]) : []).concat(dy ? V.map(l => [l, dy]) : []);
+        // Achsen erst beim Drücken bestimmen: gekoppelt beide Portale, sonst nur dieses.
+        const moves = () => {
+          const H = linked ? [xL, xR] : [h0], V = linked ? [yL, yR] : [v0];
+          return (dx ? H.map(l => [l, dx]) : []).concat(dy ? V.map(l => [l, dy]) : []);
+        };
         const b = document.createElement('button'); b.type = 'button';
-        b.title = moves.map(([l, d]) => l + sg(d)).join(' ');
-        b.setAttribute('aria-label', title + ': ' + b.title);
+        const label = () => { b.title = moves().map(([l, d]) => l + sg(d)).join(' '); b.setAttribute('aria-label', title + ': ' + b.title); };
+        label(); padLabels.push(label);
         b.innerHTML = ARROW(deg);
         if (dx && dy) b.className = 'diag';
-        else { const t = document.createElement('span'); t.textContent = (dx ? H[0] : V[0]) + sg(dx || dy); b.appendChild(t); }
-        attachJog(b, moves.map(x => x[0]), moves.map(x => x[1]), '#mStep', '#mJogFeed');
+        else { const t = document.createElement('span'); t.textContent = (dx ? h0 : v0) + sg(dx || dy); b.appendChild(t); }
+        attachJog(b, () => moves().map(x => x[0]), () => moves().map(x => x[1]), '#mStep', '#mJogFeed');
         c.appendChild(b);
       });
       p.appendChild(c); padEl.appendChild(p);
     };
-    const [xL, yL, xR, yR] = axes.map(a => a.letter);
-    pad(T('Portal links'), [xL], [yL]);
-    pad(T('Beide Portale'), [xL, xR], [yL, yR], ' both');
-    pad(T('Portal rechts'), [xR], [yR]);
+    padLabels = [];
+    pad(T('Portal links'), xL, yL);
+    pad(T('Portal rechts'), xR, yR);
     if (axes[4]) {
       const l = axes[4].letter, r = document.createElement('div'); r.className = 'mc-rot';
       const s = document.createElement('span'); s.textContent = T('Drehteller') + ' ' + l + ' (°)'; r.appendChild(s);
@@ -1100,13 +1108,18 @@
 
   // Knopf mit Handfahrt belegen: kurzes Tippen = ein Schritt, Halten = Dauer-
   // fahrt, die beim Loslassen (oder Verlassen des Knopfes) sanft stoppt.
-  function attachJog(btn, letters, sign, stepSel, feedSel) {
+  // axesOf/signsOf: fester Wert oder Funktion, die beim Drücken ausgewertet wird und bis
+  // zum Loslassen gilt (Pfeilkreuze: gekoppelt oder einzeln).
+  function attachJog(btn, axesOf, signsOf, stepSel, feedSel) {
+    let letters, sign;
     let holdTimer = null, down = false;
     const state = { active: false };
     const start = (e) => {
       e.preventDefault();
       if (e.button > 0) return;                    // nur linke Taste / Finger / Stift
       down = true;
+      letters = typeof axesOf === 'function' ? axesOf() : axesOf;
+      sign = typeof signsOf === 'function' ? signsOf() : signsOf;
       // Ein Abbruch hier muss auch das folgende pointerup entwerten: sonst
       // loest stop() mangels laufender Dauerfahrt einen Einzelschritt aus.
       if (!grbl.connected) { state.blocked = true; alert(T('Erst mit der Maschine verbinden.')); return; }
@@ -1652,6 +1665,14 @@
           b.onclick = () => { st.value = v; mark(); }; host.appendChild(b);
         });
         st.addEventListener('input', mark); mark();
+      }
+      const lk = $('#mLink');
+      if (lk) {
+        lk.checked = linked;
+        lk.addEventListener('change', () => {
+          linked = lk.checked; padLabels.forEach(f => f());
+          try { localStorage.setItem(LS_LINK, linked ? '1' : '0'); } catch (e) {}
+        });
       }
       const jf = $('#mJogFeed'), jr = $('#mJogFeedR');
       if (jf && jr) { jr.oninput = () => { jf.value = jr.value; }; jf.addEventListener('input', () => { jr.value = jf.value; }); }
