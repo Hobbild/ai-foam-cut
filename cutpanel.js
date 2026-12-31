@@ -587,22 +587,35 @@
       else if (dockHome.get(el).nextSibling !== el) dockHome.get(el).after(el);
     });
   };
-  // Seitenleiste im Reiter „Maschine" aus-/einblenden (mehr Platz für die Simulation).
-  const LS_WIDE = 'hotwire-machineWide';
-  try { App.machineWide = localStorage.getItem(LS_WIDE) === '1'; } catch (e) {}
-  function wireSideBtn() {
-    const b = document.getElementById('mSideBtn'); if (!b) return;
-    b.onclick = () => {
-      App.machineWide = !App.machineWide;
-      try { localStorage.setItem(LS_WIDE, App.machineWide ? '1' : '0'); } catch (e) {}
-      document.getElementById('app').classList.toggle('nosidebar', App.machineWide);
-    };
+  // Fenster „Maschineneinstellungen": Im Reiter „Maschine" ist die Seitenleiste ausgeblendet; beim
+  // Öffnen wandert sie (#side samt allen Gruppen) in das Fenster und beim Schließen zurück.
+  App.machineSetup = function (open) {
+    const bd = document.getElementById('machSetup'), side = document.getElementById('side'), main = document.getElementById('main');
+    if (!bd || !side || !main) return;
+    if (open) document.getElementById('machSetupBody').appendChild(side);
+    else if (side.parentElement !== main.parentElement) main.before(side);
+    bd.classList.toggle('open', !!open);
+    if (open) document.getElementById('machSetupBody').scrollTop = 0;
+  };
+  function wireSetup() {
+    const bd = document.getElementById('machSetup'), b = document.getElementById('mSetupBtn');
+    if (!bd || !b) return;
+    b.onclick = () => App.machineSetup(true);
+    ['machSetupX', 'machSetupOk'].forEach(id => { document.getElementById(id).onclick = () => App.machineSetup(false); });
+    // Nur schließen, wenn auch außerhalb GEDRÜCKT wurde (nicht beim Markieren in einem Feld).
+    let out = false;
+    bd.addEventListener('mousedown', e => { out = e.target === bd; });
+    bd.addEventListener('click', e => { if (out && e.target === bd) App.machineSetup(false); });
+    // Esc: liegt das $$-Fenster oder eine Abfrage darüber, schließt es nur jenes (capture = vor dessen Handler).
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && bd.classList.contains('open') && document.querySelectorAll('.modal-backdrop.open').length === 1) App.machineSetup(false);
+    }, true);
   }
 
   // ---------- Verdrahtung (aus app.js wireUp) ----------
   function cutWireUp() {
     if (!window.GrblPanel || !window.Sim3D) return;
-    wireSideBtn();
+    wireSetup();
     Sim3D.mountMonitor('cSimM');         // gleicher Renderer im Reiter „Schneiden" (folgt Ausführung)
     // Quelle „DXF-Formen" nur anbieten, wenn das DXF-Formen-Modul mitgebaut ist.
     if (!App.buildDxfScene) {

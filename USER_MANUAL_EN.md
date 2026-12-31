@@ -439,7 +439,8 @@ Everything on one page: controls on the left, program and console in the middle,
 the 3D simulation on the right (it also follows the cut). Simulation, program and
 Start/Pause/Abort are the same as in the Cutting tab. While a cut is running or
 paused, jogging, zero and the heating slider are locked; emergency stop, abort and
-heating OFF stay available. **◧ Side panel** hides the settings on the left.
+heating OFF stay available. **⚙ Machine settings** opens all settings in a window.
+(The groups listed under “Sidebar” above are in this window.)
 
 **Card "Connection":**
 - **Controller** – *grblHAL* or *Mega 5X (grbl-mega-5x)*.

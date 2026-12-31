@@ -13,12 +13,14 @@
   if (!window.I18N || !window.I18N.dict) return;
   window.I18N.dict.it = {
     // ---------- Reiter „Maschine": Leitstand ----------
+    "⚙ Maschineneinstellungen": "⚙ Settaggio macchina",
+    "Maschineneinstellungen": "Settaggio macchina",
+    "Geometrie, Grenzen, Achsen, Homing und Steuerungswerte. Während eines Schnitts gesperrt.": "Geometria, limiti, assi, homing e valori del controller. Bloccato durante un taglio.",
+    "Änderungen gelten sofort.": "Le modifiche valgono subito.",
     "■ NOT-HALT — DRAHT AUS": "■ ARRESTO DI EMERGENZA — FILO OFF",
     "!! NOT-HALT: Achsen stopp, Draht AUS": "!! ARRESTO DI EMERGENZA: assi fermi, filo SPENTO",
     "Programm verworfen. Die Position kann verloren sein — vor dem nächsten Schnitt Referenzfahrt machen oder Nullpunkt neu setzen.": "Programma annullato. La posizione potrebbe essere persa — prima del prossimo taglio fai l'homing o reimposta lo zero.",
     "Schaltausgang ließ sich nicht ausschalten — Heizung am Netzteil trennen: ": "Impossibile spegnere l'uscita di commutazione — stacca il riscaldamento dall'alimentatore: ",
-    "◧ Seitenleiste": "◧ Pannello laterale",
-    "Blendet die Maschineneinstellungen links ein oder aus — ausgeblendet hat die Simulation mehr Platz.": "Mostra o nasconde le impostazioni macchina a sinistra — nascoste, la simulazione ha più spazio.",
     "Position und Handfahrt": "Posizione e movimento manuale",
     "Kurz drücken = ein Schritt · Halten = fahren bis zum Loslassen": "Clic breve = un passo · Tieni premuto = si muove finché rilasci",
     "Bewegung gekoppelt halten": "Mantieni il movimento lincato",

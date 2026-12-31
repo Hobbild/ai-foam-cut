@@ -480,6 +480,11 @@
   .mc-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
   .mc-scroll>*{flex:0 0 auto}
   .mc-idle[inert]{opacity:.38}
+  /* Fenster „Maschineneinstellungen": Gruppen der Seitenleiste in zwei Spalten */
+  #machSetup .modal{width:min(1080px,100%);height:88vh}
+  #machSetup .modal>.body{flex:1;min-height:0;padding:0;overflow-y:auto}
+  #machSetup #side{overflow:visible;border:0;padding:12px;columns:2 400px;column-gap:14px}
+  #machSetup #side>*{break-inside:avoid}
   /* Start / Pause / Abbruch */
   .mc-run .runrow{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 7px !important}
   .mc-run .runrow button{min-height:36px;font-size:13px;font-weight:700}
@@ -1630,8 +1635,7 @@
             <div class="mhead"><span id="mStateDot" class="dot"></span><span id="mStateText">getrennt</span></div>
             <span class="hint" id="mSerialNote"></span>
             <div class="sp"></div>
-            <button id="mSettingsBtn">GRBL Einstellungen</button>
-            <button id="mSideBtn" title="Blendet die Maschineneinstellungen links ein oder aus — ausgeblendet hat die Simulation mehr Platz.">◧ Seitenleiste</button>
+            <div class="mc-idle"><button id="mSetupBtn" title="Geometrie, Grenzen, Achsen, Homing und Steuerungswerte. Während eines Schnitts gesperrt.">⚙ Maschineneinstellungen</button></div>
           </div>
 
           <div class="mc-left">
@@ -1842,6 +1846,19 @@
       </div>
       <div class="stat" id="stat"></div>
     </div>
+  </div>
+</div>
+<!-- Maschineneinstellungen: nimmt im Reiter „Maschine" die Seitenleiste (#side) auf (App.machineSetup, cutpanel.js) -->
+<div class="modal-backdrop" id="machSetup">
+  <div class="modal">
+    <div class="head">
+      <h2>Maschineneinstellungen</h2>
+      <div class="sp" style="flex:1"></div>
+      <button id="mSettingsBtn">GRBL Einstellungen</button>
+      <button class="close-x" id="machSetupX" title="Schließen">×</button>
+    </div>
+    <div class="body" id="machSetupBody"></div>
+    <div class="foot"><div class="mrow"><span class="hint">Änderungen gelten sofort.</span><div class="sp"></div><button class="primary" id="machSetupOk">Fertig</button></div></div>
   </div>
 </div>
 <!-- GRBL-Einstellungen: Settings-Menü des Boards ($$) -->

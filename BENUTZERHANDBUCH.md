@@ -726,7 +726,7 @@ Vor dem Start prüft das Programm, ob alle Fahrwege und Vorschübe innerhalb der
 
 ![Maschine](handbuch_bilder/hb_maschine.png)
 
-Der Leitstand für den Schnitt: links die Bedienung, in der Mitte Programm und Konsole, rechts die 3D-Simulation, die während des Schnitts mitläuft. Start, Pause, Abbruch, Programm und Simulation sind dieselben wie im Reiter *Schneiden*. Die Maschineneinstellungen stehen in der Seitenleiste, die sich mit **◧ Seitenleiste** ausblenden lässt. Während eines Schnitts sind Handfahrt, Nullpunkt und Heizungsregler gesperrt; Not-Halt, Abbruch und Heizung *AUS* bleiben frei.
+Der Leitstand für den Schnitt: links die Bedienung, in der Mitte Programm und Konsole, rechts die 3D-Simulation, die während des Schnitts mitläuft. Start, Pause, Abbruch, Programm und Simulation sind dieselben wie im Reiter *Schneiden*. Die Einstellungen öffnen sich mit **⚙ Maschineneinstellungen** in einem eigenen Fenster. Während eines Schnitts sind Handfahrt, Nullpunkt und Heizungsregler gesperrt; Not-Halt, Abbruch und Heizung *AUS* bleiben frei.
 
 - **Maschinengeometrie** – Turmabstand, maximaler Fahrweg horizontal und vertikal, maximaler Vorschub. Überschreitet ein Programm diese Werte, verweigert das Programm den Schnitt. Einzelne Warnungen lassen sich ein- und ausschalten.
 - **Vorschub-Modus (G94 / G93)** – bei G94 ist F eine Geschwindigkeit in mm/min, und jede Steuerung legt selbst fest, auf welche Achsen sie sich bezieht. Stimmen eingestellter und tatsächlicher Vorschub nicht überein (und damit auch der Abbrand nicht), ist G93 (Inverse Time) der saubere Weg, sofern die Steuerung es beherrscht.
