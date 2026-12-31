@@ -263,7 +263,7 @@
       stackBaseOn: false,                  // Stapel-Unterkante absolut über Blockunterkante (Y=0) setzen
       stackBase: 10,                       // Höhe der Stapel-Unterkante über der Blockunterkante (mm)
       stackMirror: false,                  // abwechselnd spiegeln (nesten / Paar links+rechts) statt gleich orientiert
-      axX: 'X', axY: 'Y', axU: 'Z', axV: 'A', precision: 3,   // links X (horiz.)/Y (vert.), rechts Z (horiz.)/A (vert.)
+      axX: 'X', axY: 'Y', axU: 'Z', axV: 'A', axMig: 1, feedMig: 1, precision: 3,   // links X (horiz.)/Y (vert.), rechts Z (horiz.)/A (vert.)
       header: '', footer: '',
       maxTravelH: 0, maxTravelV: 0,        // max. Fahrweg Portale horiz./vert. (mm); 0 = kein Limit
       maxFeed: 0,                          // max. Vorschub (mm/min); 0 = kein Limit

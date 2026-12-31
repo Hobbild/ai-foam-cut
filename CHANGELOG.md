@@ -22,6 +22,9 @@ Neueste Einträge oben.
 - **Neue Steuerung „FluidNC (ESP32)“** im Reiter „Maschine“. Achswerte, Homing und Endschalter stehen dort in der .yaml-Datei; die $-Felder sind nur zum Lesen.
 - Mit der echten Firmware in einem emulierten ESP32 (QEMU) geprüft, noch nicht an einer echten Platine.
 
+### Achszuweisung bleibt gespeichert (2026-12-31)
+- **Behoben:** Wer bei einer neuen Installation rechts *A horizontal / Z vertikal* einstellte, fand nach dem nächsten Programmstart wieder Z/A vor: Die einmalige Umstellung alter Einstellungen griff auch bei neuen. Ebenso sprang der Vorschub-Modus G94 einmalig auf G93 zurück.
+
 ### Programmoberfläche auf Italienisch (2026-12-31)
 - **Neue Sprache Italiano** unter Einstellungen → Sprache, mit den Fachbegriffen des Modellbaus (Rumpf = fusoliera, Rippe = centina, Holm = longherone). Sie gilt sofort und bleibt gespeichert, auch beim Öffnen der HTML-Datei ohne Server.
 - Startfenster zur Maschinenauswahl ebenfalls auf Italienisch. Lizenztexte und Handbuch gibt es weiterhin nur auf Deutsch und Englisch; das Programm zeigt dann die englische Fassung des Lizenztexts.
