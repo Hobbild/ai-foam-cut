@@ -1827,12 +1827,12 @@
     // wenn das Element gerade gezeichnet ist — mit Probe in echter Farbe/Strichart.
     const rise = (App.wing.stations[idx + 1].yRise - App.wing.stations[idx].yRise) || 0;
     const leg = [];
-    const segName = 'Segment ' + (idx + 1) + T(' (aktiv)');
+    const segName = T('Segment ') + (idx + 1) + T(' (aktiv)');
     if (oR) leg.push(L(COL_PROF, segName + T(': Profil innen (Wurzel)'), dashFor('profInner', [])));
     if (oT) leg.push(L(COL_TIP, segName + T(': Profil außen (Rand)'), dashFor('profOuter', [6, 4])));
     if (stacked) leg.push(['#8b98a8', segName + T(': Kern gestapelt (') + pr.stack.count + T('×) — nur die Schnittspur des Stapels wird gezeigt')]);
     if (oR || oT) leg.push(L(App.PAL.skeleton, T('Profilmittellinie (Skelettlinie)'), dashFor('skeleton', [2, 3]), 'line', 1));
-    otherIdx.forEach(ci => leg.push(L(SEGCOL[ci % SEGCOL.length], 'Segment ' + (ci + 1) + T(' (überlagert, Segmentfarbe; außen gestrichelt)'), [], 'line', 1.2)));
+    otherIdx.forEach(ci => leg.push(L(SEGCOL[ci % SEGCOL.length], T('Segment ') + (ci + 1) + T(' (überlagert, Segmentfarbe; außen gestrichelt)'), [], 'line', 1.2)));
     if (spAny('n')) { if (sparMulti()) sparLegend(leg); else leg.push(L(App.PAL.spar, T('Holmausschnitt'), dashFor('spar', []), 'line', 1.6)); }
     if (spAny('lead')) leg.push(L(App.PAL.sparLead, T('Holm-Anfahrt'), dashFor('sparLead', [4, 3]), 'line', 1.2));
     if (state.cfg.showCore && sheetOn && !stacked && (shR || shT))
@@ -1959,7 +1959,7 @@
     const all = !!(state.cfg.profSegs && state.cfg.profSegs.length) && App.profIsAll();
     // Dropdown-Knopf zeigt die aktuelle Auswahl als Kurztext.
     const lbl = document.getElementById('profSegLabel');
-    if (lbl) lbl.textContent = all ? T('alle') : ('Segment ' + (act + 1) + (shown.length > 1 ? ' +' + (shown.length - 1) : ''));
+    if (lbl) lbl.textContent = all ? T('alle') : (T('Segment ') + (act + 1) + (shown.length > 1 ? ' +' + (shown.length - 1) : ''));
     list.classList.toggle('open', App.profSegOpen);
     if (!App.profSegOpen) return;
     // Menü frisch aufbauen (Segmentzahl/aktives Segment können sich ändern).
@@ -1984,7 +1984,7 @@
     row(T('Alle'), all, v => { state.cfg.profSegs = v ? state.segments.map((_, i) => i) : []; });
     for (let i = 0; i < n; i++) (idx => {
       const isAct = idx === act;
-      row((isAct ? '● ' : '') + 'Segment ' + (idx + 1), isAct || shown.includes(idx),
+      row((isAct ? '● ' : '') + T('Segment ') + (idx + 1), isAct || shown.includes(idx),
         v => App.profToggle(idx, v),
         { disabled: isAct, active: isAct, onName: isAct ? null : () => { state.activeSeg = idx; App.profToggle(idx, true); } });
     })(i);

@@ -4,6 +4,15 @@ Alle nennenswerten Änderungen an **AI Foam Cut** werden hier dokumentiert.
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/).
 Neueste Einträge oben.
 
+## [Unveröffentlicht]
+
+### Programmoberfläche auf Italienisch (2026-12-31)
+- **Neue Sprache Italiano** unter Einstellungen → Sprache, mit den Fachbegriffen des Modellbaus (Rumpf = fusoliera, Rippe = centina, Holm = longherone). Sie gilt sofort und bleibt gespeichert, auch beim Öffnen der HTML-Datei ohne Server.
+- Startfenster zur Maschinenauswahl ebenfalls auf Italienisch. Lizenztexte und Handbuch gibt es weiterhin nur auf Deutsch und Englisch; das Programm zeigt dann die englische Fassung des Lizenztexts.
+
+### Schneiden: Hinweis entfernt (2026-12-31)
+- Der orange Hinweis „Experimentell — noch nicht an der Maschine getestet“ im Reiter Schneiden ist entfernt. An den Funktionen (Echtzeit senden, Regler für Vorschub/Heizung, 3D-Simulation während des Schnitts) ändert sich nichts.
+
 ## [2.18] — 2026-12-27
 
 ### Pause an der Nase: Draht fährt vorher frei (2026-12-26)

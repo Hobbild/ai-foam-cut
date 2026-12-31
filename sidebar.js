@@ -592,7 +592,7 @@
     if (!h.strak) return false;
     const inf = App.strakInfo(idx);
     const nm = p => String((p && p.name) || '?');
-    const where = k => k < 0 ? T('Wurzel') : 'Segment ' + (k + 1);
+    const where = k => k < 0 ? T('Wurzel') : T('Segment ') + (k + 1);
     const w = document.createElement('div'); w.style.cssText = 'color:var(--muted);font-size:12px;line-height:1.4';
     if (inf.outer) {
       const pct = Math.round(inf.t * 1000) / 10;
@@ -635,7 +635,7 @@
     const caret = document.createElement('span');
     caret.textContent = open ? '▾' : '▸';
     caret.style.color = 'var(--muted)'; caret.style.marginRight = '6px'; caret.style.fontSize = '10px';
-    const t = document.createElement('b'); t.textContent = 'Segment ' + (idx + 1); t.style.fontSize = '12px';
+    const t = document.createElement('b'); t.textContent = T('Segment ') + (idx + 1); t.style.fontSize = '12px';
     if (open) t.style.color = 'var(--accent)';
     const note = document.createElement('span'); note.className = 'hint'; note.style.marginLeft = '8px';
     note.textContent = idx === 0 ? T('(innen = Wurzel)') : T('(innen = außen von Seg ') + idx + ')';
@@ -920,7 +920,7 @@
   function sparEditor(box, ctx) {
     const C = ctx || SPAR_CTX_CORE;
     const spars = C.list();
-    const segOpts = state.segments.map((s, i) => [String(i), 'Segment ' + (i + 1)]);
+    const segOpts = state.segments.map((s, i) => [String(i), T('Segment ') + (i + 1)]);
     hint(box, 'Taschen im Profil (Holmkästen), unabhängig von den Segmenten. Jeder Holm gilt für '
       + 'einen Segmentbereich und wird als GERADE Linie zwischen der Wurzel des Von-Segments und dem '
       + 'Außenprofil des Bis-Segments geführt; dazwischenliegende Segmente werden gerade durchzogen.');
@@ -1636,9 +1636,9 @@
   }
   function segmentSelectRow() {
     const r = document.createElement('div'); r.className = 'row';
-    const l = document.createElement('label'); l.textContent = 'Segment';
+    const l = document.createElement('label'); l.textContent = T('Segment');
     const sel = document.createElement('select');
-    state.segments.forEach((s, i) => { const o = document.createElement('option'); o.value = i; o.textContent = 'Segment ' + (i + 1); sel.appendChild(o); });
+    state.segments.forEach((s, i) => { const o = document.createElement('option'); o.value = i; o.textContent = T('Segment ') + (i + 1); sel.appendChild(o); });
     // Keine Option „Alle": G-Code/Negativ beziehen sich immer auf genau ein
     // Segment. Intern 'all' (= keine Karte offen) wird als Segment 1 angezeigt.
     sel.value = String(App.activeIdx());
@@ -1951,7 +1951,7 @@
       });
       groups.forEach((gr, gi) => {
         const seg = segs[gr.start];
-        const rng = gr.start === gr.end ? ('Segment ' + (gr.start + 1))
+        const rng = gr.start === gr.end ? (T('Segment ') + (gr.start + 1))
           : (T('Segmente ') + (gr.start + 1) + '–' + (gr.end + 1));
         subhead(al.body, T('Gruppe ') + (gi + 1) + ' · ' + rng);
         const getMode = () => gi === 0 ? alc.dihMode : (seg.alignDihMode || 'mm');
@@ -1994,8 +1994,8 @@
     const refName = { hinge: 'Scharnierlinie', le: 'Nasenleiste', te: 'Endleiste' };
     const rN = refName[state.cfg.sweepRef] || 'Scharnierlinie';
     const rn = rN.toLowerCase();
-    // Bezugslinie übersetzt (EN mitten im Satz klein).
-    const rNt = (window.I18N && window.I18N.getLang() === 'en') ? T(rN).toLowerCase() : rN;
+    // Bezugslinie übersetzt (EN/IT mitten im Satz klein).
+    const rNt = (window.I18N && window.I18N.getLang() !== 'de') ? T(rN).toLowerCase() : rN;
     const hgp = grp('Globale Pfeilung', true, 'wing');
     boolRow(hgp.body, 'Globale Pfeilung', () => state.cfg.hingeAlign,
       v => { state.cfg.hingeAlign = v; buildSidebar(); App.recompute(); render(); },
@@ -2029,7 +2029,7 @@
       });
       groups.forEach((gr, gi) => {
         const seg = segs[gr.start];
-        const rng = gr.start === gr.end ? ('Segment ' + (gr.start + 1))
+        const rng = gr.start === gr.end ? (T('Segment ') + (gr.start + 1))
           : (T('Segmente ') + (gr.start + 1) + '–' + (gr.end + 1));
         subhead(hgp.body, T('Gruppe ') + (gi + 1) + ' · ' + rng);
         selectRow(hgp.body, 'Pfeilung als', [['deg', 'Winkel (°)'], ['mm', 'x-Versatz (mm)']],
@@ -2225,7 +2225,7 @@
     boolRow(ps.body, 'Alle Segmente', () => App.profIsAll(),
       v => { state.cfg.profSegs = v ? state.segments.map((_, i) => i) : []; buildSidebar(); render(); });
     state.segments.forEach((s, i) => {
-      boolRow(ps.body, 'Segment ' + (i + 1) + (i === App.activeIdx() ? T(' (aktiv)') : ''),
+      boolRow(ps.body, T('Segment ') + (i + 1) + (i === App.activeIdx() ? T(' (aktiv)') : ''),
         () => App.profSet().has(i), v => { App.profToggle(i, v); buildSidebar(); render(); });
     });
     hint(ps.body, 'Leer = nur aktives Segment. Das aktive Segment wird farblich hervorgehoben.');

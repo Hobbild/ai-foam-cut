@@ -11,7 +11,7 @@
   // anschaulich.
   function profEditTargets() {
     const t = [{ id: 'root', label: T('Wurzelprofil') }];
-    state.segments.forEach((s, i) => t.push({ id: i, label: 'Segment ' + (i + 1) + T(' (außen)') }));
+    state.segments.forEach((s, i) => t.push({ id: i, label: T('Segment ') + (i + 1) + T(' (außen)') }));
     return t;
   }
   // Gültiges Ziel sicherstellen (Segment könnte gelöscht worden sein).

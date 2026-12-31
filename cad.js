@@ -2351,14 +2351,15 @@
       const lname = L => {
         if (typeof L === 'string') return L;
         const sec = it.si ? (L.tag === 'A' ? it.si.a : it.si.b) : null;
+        // Layername bleibt unübersetzt: m3dParseLayer (dxfshapes.js) liest ihn wieder ein.
         return 'Segment ' + (it.seg + 1) + ' ' + L.kind + ' ' + L.tag + (sec ? ' ' + m3dSecTag(sec.idx, it.si.axisName, sec.pos, ox, oy) : '');
       };
       it.polys.forEach(pl => { const ln = lname(pl.layer); cadEnsureLayer(ln); cadAddEntity(ln, App.mkLoopLocal(pl.pts.map(tr), pl.closed)); });
       if (sel.layout !== 'stack' || i === 0) putCross(tr);   // deckungsgleich: ein Kreuz genügt
       if (sel.layout !== 'stack' || i === 0) {
         cadEnsureLayer('Bemaßung');
-        const txt = it.si ? ('Segment ' + (it.seg + 1) + ': ' + it.si.a.name + ' / ' + it.si.b.name)
-          : 'Segment ' + (it.seg + 1);
+        const txt = it.si ? (T('Segment ') + (it.seg + 1) + ': ' + it.si.a.name + ' / ' + it.si.b.name)
+          : T('Segment ') + (it.seg + 1);
         c.texts.push({ x: it.minx + ox, y: it.miny + oy - 6, h: 3, text: sel.layout === 'stack' && items.length > 1 ? T('3D-Modell deckungsgleich') : txt, rot: 0, layer: 'Bemaßung' });
       }
     });

@@ -448,6 +448,7 @@
       try { App.tabMenuUpdate(); } catch (e) {}
       try { buildSettingsModal(); } catch (e) {}
       try { if (typeof repaintAll === 'function') repaintAll(); else render(); } catch (e) {}
+      try { if (state.activeTab === 'material' && App.renderOverview) App.renderOverview(); } catch (e) {}
       try { if (state.activeTab === 'dxf' && typeof renderDxf === 'function') renderDxf(); } catch (e) {}
     };
   }
