@@ -12,6 +12,7 @@ Neueste Einträge oben.
 - **Sperre während des Schnitts:** Handfahrt, Nullpunkt, Referenzfahrt und das Einschalten der Heizung sind im Reiter „Maschine“ gesperrt, solange ein Schnitt läuft oder pausiert. Not-Halt, Abbruch und Heizung AUS bleiben frei; der Not-Halt ist immer sichtbar.
 - **Neu: „Fahren auf Nullpunkt“** steht dort jederzeit bereit. **Seitenleiste** lässt sich ausblenden.
 - **Behoben (alle Handfahrt-Knöpfe):** Wurde die Maus auf einem Knopf gedrückt und auf einem anderen losgelassen, fuhr der andere einen Schritt. Rechtsklick löst keine Fahrt mehr aus, und beim Fensterwechsel mit gedrückter Taste hält die Dauerfahrt an.
+- **Not-Halt schaltet den Draht sofort aus** (Reiter Schneiden und Maschine): Er löst jetzt zusätzlich einen Soft-Reset aus. Bisher schickte er nach dem Feed-Hold nur M5, das GRBL im Hold nicht ausführt — der stehende Draht konnte heiß bleiben. Ein eingestellter Schaltausgang (Relais) wird bei Not-Halt und Schnittabbruch ebenfalls ausgeschaltet. Das Programm ist danach verworfen; vor dem nächsten Schnitt Referenzfahrt oder Nullpunkt neu setzen.
 - Mit einer nachgebildeten GRBL-Steuerung geprüft, noch nicht an einer echten Maschine.
 
 ### Programmoberfläche auf Italienisch (2026-12-31)

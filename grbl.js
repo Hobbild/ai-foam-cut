@@ -1040,6 +1040,7 @@
   // mit '~' fortgesetzt (das würde den abgebrochenen Schnitt weiterfahren!),
   // sondern per Soft-Reset der Puffer verworfen und anschließend mit $X entsperrt.
   let unblocking = null;
+  let stopSeq = 0;                 // zählt jeden Not-Halt
   function releaseBlock() {
     if (unblocking) return unblocking;            // parallele Jogs teilen sich einen Lauf
     const st = grbl.lastState || '';
@@ -1083,7 +1084,9 @@
   async function jogStep(letters, sign, stepSel, feedSel) {
     const raw = parseFloat($(stepSel).value);
     if (!isFinite(raw) || raw === 0) return;      // leere/ungültige freie Eingabe -> nicht fahren
+    const seq = stopSeq;
     if (!(await releaseBlock())) return;          // Hold/Alarm zuerst auflösen
+    if (seq !== stopSeq) return;                  // Not-Halt inzwischen gedrückt
     const feed = parseFloat($(feedSel).value) || 500;
     const parts = letters.map((l, i) => `${l}${(raw * signOf(sign, i)).toFixed(3)}`).join(' ');
     const resp = await grbl.send(`$J=G91 G21 ${parts} F${vecFeed(feed, letters)}`);
@@ -1094,8 +1097,9 @@
   // Dauerfahrt: viele kleine Jogs nachschieben, solange gehalten wird. Das
   // await auf send() (ok erst bei freiem Puffer) drosselt die Rate von selbst.
   async function jogLoop(state, letters, sign, feedSel) {
+    const seq = stopSeq;
     if (!(await releaseBlock())) { state.active = false; return; }
-    while (state.active && grbl.connected) {
+    while (state.active && grbl.connected && seq === stopSeq) {
       const feed = parseFloat($(feedSel).value) || 500;
       const dist = Math.max(feed / 60 * JOG_CHUNK_S, JOG_MIN_CHUNK);
       const parts = letters.map((l, i) => `${l}${(dist * signOf(sign, i)).toFixed(3)}`).join(' ');
@@ -1931,6 +1935,20 @@
       log(T('Fortsetzen.'), 'sys');
     };
 
+    // Schaltausgang (Relais parallel zur Heizung): Der Soft-Reset schaltet nur den Heizungs-
+    // ausgang sicher ab, ein digitaler Ausgang (M62/M63, eigener Befehl) kann EIN bleiben.
+    // Deshalb danach ausdrücklich ausschalten; im Alarm nimmt GRBL das erst nach $X an.
+    async function relayOffAfterReset() {
+      const c = (window.App && App.state && App.state.cfg) || {};
+      const rel = c.relayOut && App.relayCmds ? App.relayCmds(c) : null;
+      if (!rel || !rel.off) return;
+      await new Promise(r => setTimeout(r, 400));
+      await grbl.send('$X');
+      const r = await grbl.send(rel.off);
+      if (typeof r === 'string' && r.startsWith('error'))
+        log(T('Schaltausgang ließ sich nicht ausschalten — Heizung am Netzteil trennen: ') + r, 'err');
+    }
+
     // Schnittabbruch: Bewegung SOFORT beenden (Soft-Reset leert den Puffer, der
     // Draht wird stromlos) und den Button „Fahren auf Nullpunkt" einblenden.
     { const abortBtn = $('#mAbort'); if (abortBtn) abortBtn.onclick = async () => {
@@ -1941,6 +1959,7 @@
       setTracking(false);                          // Monitor/Markierung bleiben an der Abbruchstelle
       syncOvUi();                                  // Soft-Reset -> Overrides wieder 100 %
       const gz = $('#mGoZero'); if (gz) gz.style.display = '';
+      await relayOffAfterReset();
       log(T('Schnitt sofort abgebrochen, Draht AUS. Zum Zurückfahren „Fahren auf Nullpunkt" drücken; die Handfahrt entsperrt die Steuerung automatisch.'), 'sys');
     }; }
 
@@ -1951,14 +1970,17 @@
       if (!grbl.connected) { alert(T('Erst mit der Maschine verbinden.')); return; }
       if (window.App && App.safetyOk && !App.safetyOk()) return;
       if (btn) btn.disabled = true;
+      const seq = stopSeq;                           // Not-Halt während der Fahrt: nichts mehr senden
       try {
         const [xL, yL, uL, vL] = getAxisLetters();
         grbl.streaming = false; grbl.paused = false;
         await releaseBlock();                        // Hold/Alarm auflösen (Soft-Reset + $X)
         await grbl.send('$X');                       // Alarm nach Soft-Reset quittieren
         await grbl.wire(0);                          // Draht sicher AUS
+        if (seq !== stopSeq) return;
         log(T('Fahre auf Nullpunkt … (erst X, dann Y)'), 'sys');
         await grbl.send(`G90 G0 ${xL}0 ${uL}0`);     // 1) horizontal auf 0
+        if (seq !== stopSeq) return;
         await grbl.send(`G90 G0 ${yL}0 ${vL}0`);     // 2) vertikal auf 0
       } finally {
         if (btn) btn.disabled = false;
@@ -2175,6 +2197,7 @@
       if (!grbl.connected || freeBusy) return;
       freeBusy = true; freeBtns.forEach(b => b.disabled = true);
       let hardVal = null;
+      const seq = stopSeq;
       try {
         // Aktuellen $21-Wert holen (ggf. Einstellungen nachladen).
         if (cachedSetting('21') == null) { try { await grbl.send('$$'); } catch (e) {} await new Promise(r => setTimeout(r, 500)); }
@@ -2197,6 +2220,7 @@
         await grbl.send('M5');                        // Draht sicher aus
         const feed = Math.min(parseFloat(($('#mJogFeed') || {}).value) || 300, 500);
         for (const m of moves) {
+          if (seq !== stopSeq) break;                 // Not-Halt
           log(T('Freifahren: ') + m.letter + (m.dist > 0 ? ' +' : ' ') + m.dist.toFixed(1) + ' mm', 'sys');
           const r = await grbl.send(`$J=G91 G21 ${m.letter}${m.dist.toFixed(3)} F${feed}`);
           if (typeof r === 'string' && r.startsWith('error')) { log(T('Freifahren fehlgeschlagen: ') + r, 'err'); break; }
@@ -2224,12 +2248,19 @@
     });
 
     // Not-Halt
-    $('#mEstop').onclick = () => {
-      grbl.streaming = false; grbl.paused = false;
-      grbl.feedHold(); grbl.wire(0);
-      grbl.flushPending('reset');                 // hängende ok-Quittung freigeben
-      log('!! FEED HOLD', 'err');
-      log(T('Die Steuerung steht in Hold. Die nächste Handfahrt löst den Zustand automatisch auf (Soft-Reset + $X).'), 'sys');
+    // Feed-Hold + Soft-Reset. Ein M5 allein genügt nicht: GRBL führt es erst aus, wenn die
+    // angehaltene Bewegung zu Ende ist — im Hold bliebe der stehende Draht also heiß. Der
+    // Soft-Reset schaltet den Heizungsausgang sofort ab und verwirft die Restbewegung.
+    $('#mEstop').onclick = async () => {
+      if (!grbl.connected) return;
+      stopSeq++;                                  // laufende Abläufe (Nullpunktfahrt, Freifahren) beenden
+      log(T('!! NOT-HALT: Achsen stopp, Draht AUS'), 'err');
+      $('#mWire').value = 0; $('#mWireVal').textContent = '0 %';
+      const b = $('#mResume'); if (b) b.style.display = 'none';
+      await grbl.abort();
+      setTracking(false); syncOvUi(); syncIdleOnly();
+      await relayOffAfterReset();
+      log(T('Programm verworfen. Die Position kann verloren sein — vor dem nächsten Schnitt Referenzfahrt machen oder Nullpunkt neu setzen.'), 'sys');
     };
   }
 

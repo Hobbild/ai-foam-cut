@@ -121,6 +121,10 @@
   // =====================================================================
   DICT.en = {
     // ---------- Reiter „Maschine": Leitstand ----------
+    "■ NOT-HALT — DRAHT AUS": "■ EMERGENCY STOP — WIRE OFF",
+    "!! NOT-HALT: Achsen stopp, Draht AUS": "!! EMERGENCY STOP: axes stopped, wire OFF",
+    "Programm verworfen. Die Position kann verloren sein — vor dem nächsten Schnitt Referenzfahrt machen oder Nullpunkt neu setzen.": "Program discarded. The position may be lost — home the machine or set zero again before the next cut.",
+    "Schaltausgang ließ sich nicht ausschalten — Heizung am Netzteil trennen: ": "Switching output could not be turned off — disconnect the heating at the power supply: ",
     "◧ Seitenleiste": "◧ Side panel",
     "Blendet die Maschineneinstellungen links ein oder aus — ausgeblendet hat die Simulation mehr Platz.": "Shows or hides the machine settings on the left — hidden, the simulation gets more room.",
     "Position und Handfahrt": "Position and jogging",

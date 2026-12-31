@@ -718,7 +718,7 @@ Faustregel: Die beiden Vorschübe sollten den Bereich einschließen, mit dem man
 3. Den Draht an die hintere untere Blockkante fahren und **Nullpunkt setzen**.
 4. Programmquelle wählen, **Quelle übernehmen**, mit **▶ Simulieren** kontrollieren, dann **Start**.
 
-Vor dem Start prüft das Programm, ob alle Fahrwege und Vorschübe innerhalb der Maschinengrenzen liegen. Bei Pausen im Programm (z. B. beim Holmschnitt nach dem Profil) geht es mit **▶ Fortsetzen** weiter. **Schnittabbruch** stoppt sofort. Der Knopf **NOT-HALT** ersetzt aber keinen echten Not-Aus an der Maschine!
+Vor dem Start prüft das Programm, ob alle Fahrwege und Vorschübe innerhalb der Maschinengrenzen liegen. Bei Pausen im Programm (z. B. beim Holmschnitt nach dem Profil) geht es mit **▶ Fortsetzen** weiter. **Schnittabbruch** stoppt sofort. Der Knopf **NOT-HALT** hält die Achsen an und schaltet den Draht aus; das Programm ist danach verworfen, die Position kann verloren sein. Er ersetzt aber keinen echten Not-Aus an der Maschine!
 
 ---
 

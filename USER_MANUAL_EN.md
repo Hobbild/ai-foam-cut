@@ -522,7 +522,8 @@ left 3D simulation + DRO + jogging, right program + console.
 - **MDI input** – enter a manual GRBL command (e.g. `G0 X10`).
 - **Send** – dispatch the command.
 
-**■ E-STOP — FEED HOLD** – immediate feed hold.
+**■ EMERGENCY STOP — WIRE OFF** – stops the axes and turns the wire off (feed hold +
+soft reset). The program is discarded; home or set zero again before the next cut.
 *Does not replace a hardware emergency stop — wire & motors must remain physically
 switchable off.*
 
