@@ -361,7 +361,7 @@
           numRow(g.body, isSlot ? 'Schlitztiefe Rand (mm)' : 'Einlasstiefe Rand (mm)', () => p.dT, v => { c.noseBarDepthTip = Math.max(0, v); }, { step: 0.5, min: 0, enter: true });
         }
       } else {
-        const segOpts = state.segments.map((s, i) => [String(i), 'Segment ' + (i + 1)]);
+        const segOpts = state.segments.map((s, i) => [String(i), T('Segment ') + (i + 1)]);
         const G = groups();
         G.forEach((q, i) => {
           App.subhead(g.body, T('Gruppe ') + (i + 1));

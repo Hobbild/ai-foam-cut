@@ -37,7 +37,7 @@ schnell drehenden Werkzeugen. **Betrieb ausschließlich auf eigene Verantwortung
 - **Datenaustausch**: XFLR5 (`.xfl`), FLZ_vortex (`.flz`), PC2, GMFC (`.cnc`), DXF, STL, STEP
 - **Maschinensteuerung**: G-Code-Erzeugung, Wegvorschau, GRBL-Anbindung, Drahtheizungskalibrierung
 
-Zweisprachig (Deutsch/Englisch), umschaltbar in den Einstellungen.
+Dreisprachig (Deutsch/Englisch/Italienisch), umschaltbar in den Einstellungen.
 
 ## Starten
 

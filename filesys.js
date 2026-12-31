@@ -967,9 +967,10 @@
   }
 
   /** ?lang=… für die Lizenz-Endpunkte: Lizenztext, Dialogtitel und Meldungen
-   *  des Hauptprozesses in der Programmsprache (LICENSE_EN.md bei Englisch). */
+   *  des Hauptprozesses in der Programmsprache (LICENSE_EN.md bei
+   *  Englisch und Italienisch, einen italienischen Lizenztext gibt es nicht). */
   function licLangQ() {
-    return '?lang=' + (window.I18N && window.I18N.getLang && window.I18N.getLang() === 'en' ? 'en' : 'de');
+    return '?lang=' + (window.I18N && window.I18N.getLang && window.I18N.getLang() !== 'de' ? 'en' : 'de');
   }
 
   /** Aufbereiteter Text der Lizenzbedingungen (HTML aus electron/eula.js,
@@ -1113,7 +1114,7 @@
     rst.onclick = () => { const n = checklistGet(); n.items = CHECKLIST_DEF.slice(); checklistSet(n); buildSettingsModal(); };
     r2.appendChild(rst); body.appendChild(r2);
   }
-  // Sprachauswahl (Deutsch/English) — eigener Reiter „Sprache".
+  // Sprachauswahl (Deutsch/English/Italiano) — eigener Reiter „Sprache".
   function buildSettingsLanguage(body) {
     const head = document.createElement('b');
     head.textContent = T('Sprache');
@@ -1122,7 +1123,7 @@
     const row = document.createElement('div'); row.className = 'row'; row.style.gridTemplateColumns = '1fr 120px';
     const l = document.createElement('label'); l.textContent = T('Sprache');
     const s = document.createElement('select');
-    [['de', 'Deutsch'], ['en', 'English']].forEach(([v, t]) => {
+    (window.I18N ? window.I18N.langs : [['de', 'Deutsch']]).forEach(([v, t]) => {
       const o = document.createElement('option'); o.value = v; o.textContent = t; s.appendChild(o);
     });
     s.value = window.I18N ? window.I18N.getLang() : 'de';

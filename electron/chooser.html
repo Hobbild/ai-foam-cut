@@ -41,7 +41,14 @@
 </div>
 <script>
 (function () {
-  var data = null, sel = 0, en = false;
+  var data = null, sel = 0, tx = null;
+  // Texte je Sprache; ohne Eintrag bleibt das deutsche HTML stehen.
+  var TEXTS = {
+    en: { head: 'Which machine / settings file should be loaded?', name: 'Name of the new machine',
+      create: 'Create', load: 'Load', neu: 'New machine...', browse: 'Browse...', mark: '(new)' },
+    it: { head: 'Quale macchina / file di impostazioni caricare?', name: 'Nome della nuova macchina',
+      create: 'Crea', load: 'Carica', neu: 'Nuova macchina...', browse: 'Sfoglia...', mark: '(nuovo)' }
+  };
   var listEl = document.getElementById('list');
 
   function render() {
@@ -54,7 +61,7 @@
         li.appendChild(document.createTextNode(m[1]));
         var s = document.createElement('span');
         s.className = 'neu';
-        s.textContent = en ? m[2].replace('(neu)', '(new)') : m[2];
+        s.textContent = tx ? m[2].replace('(neu)', tx.mark) : m[2];
         li.appendChild(s);
       } else {
         li.textContent = e.label;
@@ -111,15 +118,15 @@
 
   window.chooser.list().then(function (d) {
     data = d;
-    en = d.lang === 'en';
-    if (en) {
-      document.documentElement.lang = 'en';
-      document.getElementById('head').textContent = 'Which machine / settings file should be loaded?';
-      newName.placeholder = 'Name of the new machine';
-      document.getElementById('newOk').textContent = 'Create';
-      document.getElementById('load').textContent = 'Load';
-      document.getElementById('new').textContent = 'New machine...';
-      document.getElementById('browse').textContent = 'Browse...';
+    tx = TEXTS[d.lang] || null;
+    if (tx) {
+      document.documentElement.lang = d.lang;
+      document.getElementById('head').textContent = tx.head;
+      newName.placeholder = tx.name;
+      document.getElementById('newOk').textContent = tx.create;
+      document.getElementById('load').textContent = tx.load;
+      document.getElementById('new').textContent = tx.neu;
+      document.getElementById('browse').textContent = tx.browse;
     }
     data.entries.forEach(function (e, i) { if (e.path === d.last) sel = i; });
     render();

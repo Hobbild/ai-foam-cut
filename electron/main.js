@@ -90,7 +90,7 @@ function labelFor(p) {
 function settingsLangOf(p) {
   try {
     const v = (JSON.parse(fs.readFileSync(p, 'utf-8')).prefs || {})['hotwire-lang'];
-    return (v === 'de' || v === 'en') ? v : null;
+    return (v === 'de' || v === 'en' || v === 'it') ? v : null;
   } catch (e) { return null; }
 }
 
@@ -142,7 +142,7 @@ function chooseSettingsFile() {
   return new Promise(function (resolve) {
     const data = listSettingsFiles();
     data.lang = detectLang(data);
-    const en = data.lang === 'en';
+    const tr = function (de, en, it) { return data.lang === 'it' ? it : (data.lang === 'en' ? en : de); };
     // Der Dialog erscheint IMMER - wie in launcher.py. Auch wenn erst eine
     // Einstellungsdatei existiert, ist er der einzige Weg zu "Neue Maschine...".
     const win = new BrowserWindow({
@@ -168,9 +168,9 @@ function chooseSettingsFile() {
     ipcMain.handle('chooser:list', function () { return data; });
     ipcMain.handle('chooser:browse', async function () {
       const r = await dialog.showOpenDialog(win, {
-        title: en ? 'Choose settings file' : 'Einstellungsdatei waehlen',
+        title: tr('Einstellungsdatei waehlen', 'Choose settings file', 'Scegli il file di impostazioni'),
         defaultPath: data.folder,
-        filters: [{ name: en ? 'JSON settings' : 'JSON-Einstellungen', extensions: ['json'] }],
+        filters: [{ name: tr('JSON-Einstellungen', 'JSON settings', 'Impostazioni JSON'), extensions: ['json'] }],
         properties: ['openFile'],
       });
       return (r.canceled || !r.filePaths.length) ? null : r.filePaths[0];

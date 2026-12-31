@@ -1269,7 +1269,7 @@
   // Ziele im Tragflächendesigner (Wurzel + Segment-Außenprofile der aktiven Tragfläche).
   function targets() {
     const t = [{ id: 'root', label: T('Wurzelprofil') }];
-    (state.segments || []).forEach((s, i) => t.push({ id: i, label: 'Segment ' + (i + 1) + T(' (außen)') }));
+    (state.segments || []).forEach((s, i) => t.push({ id: i, label: T('Segment ') + (i + 1) + T(' (außen)') }));
     return t;
   }
   // Wie processDat in filesys.js: Endleiste schließen, Original als Editier-Basis.
@@ -1338,7 +1338,7 @@
       let n = 0;
       const put = (p, nm) => { if (p && p.length > 4) { const id = add(p, { name: p.name || nm, src: 'wing' }); if (id) n++; } };
       put(state.root && state.root.profile, T('Wurzelprofil'));
-      (state.segments || []).forEach((s, i) => put(s.profile, 'Segment ' + (i + 1)));
+      (state.segments || []).forEach((s, i) => put(s.profile, T('Segment ') + (i + 1)));
       toast(T('Aufgenommen/aktualisiert: ') + n); draw();
     }, 'Wurzel- und Segmentprofile der aktiven Tragfläche in die Datenbank legen (bereits vorhandene Konturen werden nicht doppelt angelegt).');
     boolRow(g.body, 'Geladene Profile automatisch aufnehmen', () => db.autoAdd !== false, v => { db.autoAdd = !!v; save(); },

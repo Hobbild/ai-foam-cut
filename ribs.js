@@ -1262,7 +1262,7 @@
     const cv = document.getElementById('cRib'); if (!cv) return;
     const { ctx, w, h } = App.fitCanvas(cv); ctx.clearRect(0, 0, w, h);
     const info = document.getElementById('ribInfo');
-    if (!App.wing || !App.wing.cuts || !App.wing.cuts.length) { if (info) info.textContent = 'Keine Tragfläche.'; return; }
+    if (!App.wing || !App.wing.cuts || !App.wing.cuts.length) { if (info) info.textContent = T('Keine Tragfläche.'); return; }
     const rc = ribCfg();
     const { list, total } = ribStations();
     let noseN = 0; const noseMiss = [];

@@ -1,6 +1,7 @@
-/* i18n.js — Laufzeit-Übersetzung DE→EN.
+/* i18n.js — Laufzeit-Übersetzung DE→EN/IT.
  * Quellsprache im Code ist Deutsch. t(deutsch) liefert bei lang==='en' die
- * englische Entsprechung aus DICT, sonst den unveränderten String.
+ * englische und bei 'it' die italienische Entsprechung aus DICT, sonst den
+ * unveränderten String. Das italienische Wörterbuch steht in i18n_it.js.
  * Sprache wählbar in den Einstellungen (persistiert in localStorage). */
 
 // Windows 7/8 (NT 6.x): Felder mit inputmode="decimal" nehmen dort keine
@@ -22,14 +23,17 @@
   var LS_KEY = 'hotwire-lang';
   var lang = 'de';
   try { lang = localStorage.getItem(LS_KEY) || 'de'; } catch (e) {}
-  if (lang !== 'en' && lang !== 'de') lang = 'de';
+  // Wählbare Sprachen: Kürzel und Name in der Sprache selbst (Einstellungen → Sprache).
+  var LANGS = [['de', 'Deutsch'], ['en', 'English'], ['it', 'Italiano']];
+  function isLang(l) { return LANGS.some(function (x) { return x[0] === l; }); }
+  if (!isLang(lang)) lang = 'de';
 
-  // Sammelt bei EN alle Strings, die keine Übersetzung haben — Hilfe beim
+  // Sammelt bei EN/IT alle Strings, die keine Übersetzung haben — Hilfe beim
   // Vervollständigen des Wörterbuchs (window.__missingI18n in der Konsole).
   var missing = (window.__missingI18n = window.__missingI18n || {});
 
-  // Wörterbuch wird weiter unten gefüllt (DICT.en).
-  var DICT = { en: {} };
+  // Wörterbücher: DICT.en weiter unten, DICT.it in i18n_it.js.
+  var DICT = { en: {}, it: {} };
 
   function getLang() { return lang; }
 
@@ -41,6 +45,8 @@
     var key = String(s);
     if (Object.prototype.hasOwnProperty.call(d, key)) return d[key];
     if (key.trim() && /[A-Za-zÄÖÜäöüß]/.test(key)) missing[key] = (missing[key] || 0) + 1;
+    // Andere Sprachen: ohne eigenen Eintrag lieber Englisch als Deutsch.
+    if (lang !== 'en' && Object.prototype.hasOwnProperty.call(DICT.en, key)) return DICT.en[key];
     return s;
   }
 
@@ -54,11 +60,12 @@
       var v = n.nodeValue;
       if (v && v.trim()) staticNodes.push({ node: n, orig: v });
     }
-    var els = root.querySelectorAll('[title],[placeholder]');
+    var els = root.querySelectorAll('[title],[placeholder],[data-empty]');
     for (var i = 0; i < els.length; i++) {
       var el = els[i];
       if (el.hasAttribute('title')) staticNodes.push({ el: el, attr: 'title', orig: el.getAttribute('title') });
       if (el.hasAttribute('placeholder')) staticNodes.push({ el: el, attr: 'placeholder', orig: el.getAttribute('placeholder') });
+      if (el.hasAttribute('data-empty')) staticNodes.push({ el: el, attr: 'data-empty', orig: el.getAttribute('data-empty') });
     }
   }
   // Übersetzt nur den getrimmten Kern, erhält führende/anhängende Leerzeichen.
@@ -80,7 +87,7 @@
   }
 
   function setLang(l) {
-    if (l !== 'en' && l !== 'de') return;
+    if (!isLang(l)) return;
     lang = l;
     try { localStorage.setItem(LS_KEY, l); } catch (e) {}
     applyStatic();
@@ -104,7 +111,7 @@
   window.I18N = {
     t: t, tc: tc, getLang: getLang, setLang: setLang,
     captureStatic: captureStatic, applyStatic: applyStatic,
-    dict: DICT
+    dict: DICT, langs: LANGS
   };
 
   // =====================================================================
@@ -6429,6 +6436,8 @@
     "nur Segment ": "segment only ",
     "Jedes Segment wird an den Schnittebenen mit Kappen geschlossen und als binäres STL exportiert.": "Each segment is closed with caps at the cut planes and exported as a binary STL.",
     "--- Segment ": "--- Segment ",
+    "Block-L ": "Block L ",
+    "Spannw. ": "Span ",
     "hoch auf Sicherheitshöhe (max)": "up to safe height (max)",
     "==== HotWing 4-Achs Heißdraht G-Code — nur Holmausschnitte ====": "==== HotWing 4-axis hot-wire G-code — spar cut-outs only ====",
     " mm/min (Schnitt)": " mm/min (cut)",

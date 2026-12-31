@@ -1,17 +1,19 @@
-// i18n-Prüfung: T('…')-Literale im Code, die in DICT.en fehlen.
-// Aufruf: node i18n_check.js "<Projektordner>"
+// i18n-Prüfung: T('…')-Literale im Code, die im Wörterbuch fehlen.
+// Aufruf: node i18n_check.js "<Projektordner>" [en|it]
 const fs = require('fs'), path = require('path');
 const root = process.argv[2];
 global.window = {}; global.localStorage = { getItem() { return null; }, setItem() {} };
 global.document = { documentElement: { setAttribute() {} } };
 new Function(fs.readFileSync(path.join(root, 'i18n.js'), 'utf8'))();
-const dict = window.I18N.dict.en;
+const lang = process.argv[3] || 'en';
+new Function(fs.readFileSync(path.join(root, 'i18n_it.js'), 'utf8'))();
+const dict = window.I18N.dict[lang];
 const html = fs.readFileSync(path.join(root, 'AI Foam Cut.html'), 'utf8');
 const files = [...html.matchAll(/src="([^"?]+\.js)/g)].map(m => m[1]);
 const unesc = s => s.replace(/\\(["'\\])/g, '$1').replace(/\\n/g, '\n');
 const miss = {}; let total = 0;
 for (const f of files) {
-  if (f === 'i18n.js') continue;
+  if (f === 'i18n.js' || f === 'i18n_it.js') continue;
   const src = fs.readFileSync(path.join(root, f), 'utf8');
   const reT = /(?<![\w.$])T\(\s*(['"])((?:\\.|(?!\1)[^\\])*)\1\s*\)/g;
   let m;
@@ -29,4 +31,4 @@ for (const f in miss) {
   u.slice(0, 40).forEach(k => console.log('   ' + JSON.stringify(k)));
   if (u.length > 40) console.log('   … +' + (u.length - 40));
 }
-console.log('\nT()-Literale geprüft: ' + total + ', fehlend (eindeutig): ' + n + ', DICT.en Einträge: ' + Object.keys(dict).length);
+console.log('\nT()-Literale geprüft: ' + total + ', fehlend (eindeutig): ' + n + ', DICT.' + lang + ' Einträge: ' + Object.keys(dict).length);

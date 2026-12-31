@@ -50,16 +50,47 @@ EN = {
         "otherwise new functions are missing there and the list "
         "'Recently loaded' is empty in this instance.\n",
 }
+IT = {
+    "Welche Maschine / Einstellungsdatei soll geladen werden?":
+        "Quale macchina / file di impostazioni caricare?",
+    "Neue Maschine": "Nuova macchina",
+    "Name der neuen Maschine / Einstellungsdatei:": "Nome della nuova macchina / file di impostazioni:",
+    "Einstellungsdatei waehlen": "Scegli il file di impostazioni",
+    "JSON-Einstellungen": "Impostazioni JSON",
+    "Laden": "Carica",
+    "Neue Maschine...": "Nuova macchina...",
+    "Durchsuchen...": "Sfoglia...",
+    "  (neu)": "  (nuovo)",
+    "Diese Testversion von AI Foam Cut ist am %s abgelaufen.\n"
+    "Bitte eine neue Version anfordern.":
+        "Questa versione di prova di AI Foam Cut e' scaduta il %s.\n"
+        "Richiedi una nuova versione.",
+    "AI Foam Cut - Testversion abgelaufen": "AI Foam Cut - versione di prova scaduta",
+    "Diese Testversion ist gueltig bis %s.\n\n": "Questa versione di prova e' valida fino al %s.\n\n",
+    "AI Foam Cut laeuft jetzt im Browser.\n\n": "AI Foam Cut e' ora aperto nel browser.\n\n",
+    "Aktive Einstellungsdatei:\n%s\n\n"
+    "Zum Beenden auf OK klicken (schliesst den lokalen Server).":
+        "File di impostazioni attivo:\n%s\n\n"
+        "Per uscire clicca OK (chiude il server locale).",
+    "\n\nHINWEIS: Es laeuft bereits eine andere AI-Foam-Cut-Instanz "
+    "(evtl. eine aeltere Version). Bitte diese ueber ihr Fenster mit OK "
+    "beenden, sonst fehlen dort neue Funktionen und die Liste "
+    "'Zuletzt geladen' ist in dieser Instanz leer.\n":
+        "\n\nNOTA: e' gia' aperta un'altra istanza di AI Foam Cut "
+        "(forse una versione precedente). Chiudila con OK nella sua finestra, "
+        "altrimenti li' mancano le funzioni nuove e l'elenco "
+        "'Caricati di recente' in questa istanza e' vuoto.\n",
+}
 
 def T(s):
-    return EN.get(s, s) if LANG == "en" else s
+    return {"en": EN, "it": IT}.get(LANG, {}).get(s, s)
 
 def lang_of(path):
     """Sprache aus einer Einstellungsdatei, None wenn nicht lesbar/nicht gesetzt."""
     try:
         with open(path, "r", encoding="utf-8") as f:
             v = (json.load(f).get("prefs") or {}).get("hotwire-lang")
-        return v if v in ("de", "en") else None
+        return v if v in ("de", "en", "it") else None
     except Exception:
         return None
 

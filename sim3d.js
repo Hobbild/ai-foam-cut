@@ -495,9 +495,9 @@
     // Nullpunkt-Abstände entfallen (bei gedrehtem Block nicht eindeutig).
     if (b.rot && b.rot.corners && b.rot.corners.length === 8) {
       const c = b.rot.corners, len = (a, d) => Math.hypot(d.x - a.x, d.z - a.z);
-      dim3(c[0], c[1], 'Block-L ' + mm(len(c[0], c[1])), { color: '#8fa0b4', off: 26, nx: 0, ny: 1 });
+      dim3(c[0], c[1], T('Block-L ') + mm(len(c[0], c[1])), { color: '#8fa0b4', off: 26, nx: 0, ny: 1 });
       dim3(c[1], c[3], 'H ' + mm(Math.abs(c[3].y - c[1].y)), { color: '#8fa0b4', off: 22 });
-      dim3(c[0], c[4], 'Spannw. ' + mm(len(c[0], c[4])), { color: '#57d38c', off: 26, nx: 0, ny: 1 });
+      dim3(c[0], c[4], T('Spannw. ') + mm(len(c[0], c[4])), { color: '#57d38c', off: 26, nx: 0, ny: 1 });
       dim3(c[0], c[6], (T('Drehung') + ' ' + (Math.round(b.rot.angleDeg * 10) / 10) + '°'), { color: '#ffb454', off: 46, nx: 0, ny: 1 });
       // Ecke 0 = hinten/Wurzel/unten, Ecke 1 = vorne/Wurzel/unten (Reihenfolge wie drawBlock).
       drawPortalDims(b, c[0], c[1]);
@@ -511,11 +511,11 @@
     if (nn) drawPortalDims(b, { x: x1, y: yb, z: b.z0 }, { x: x0, y: yb, z: b.z0 });
     else drawPortalDims(b, { x: x0, y: yb, z: b.z0 }, { x: x1, y: yb, z: b.z0 });
     // Blocklänge in X (Sehne) an der Wurzelebene, unterhalb des Blocks.
-    dim3({ x: x0, y: yb, z: b.z0 }, { x: x1, y: yb, z: b.z0 }, 'Block-L ' + mm(x1 - x0), { color: '#8fa0b4', off: 26, nx: 0, ny: 1 });
+    dim3({ x: x0, y: yb, z: b.z0 }, { x: x1, y: yb, z: b.z0 }, T('Block-L ') + mm(x1 - x0), { color: '#8fa0b4', off: 26, nx: 0, ny: 1 });
     // Blockhöhe (Y).
     dim3({ x: x1, y: yb, z: b.z0 }, { x: x1, y: yt, z: b.z0 }, 'H ' + mm(yt - yb), { color: '#8fa0b4', off: 22 });
     // Spannweite (Z) zwischen Wurzel- und Randebene.
-    dim3({ x: x0, y: yb, z: b.z0 }, { x: x0, y: yb, z: b.z1 }, 'Spannw. ' + mm(Math.abs(b.z1 - b.z0)), { color: '#57d38c', off: 26, nx: 0, ny: 1 });
+    dim3({ x: x0, y: yb, z: b.z0 }, { x: x0, y: yb, z: b.z1 }, T('Spannw. ') + mm(Math.abs(b.z1 - b.z0)), { color: '#57d38c', off: 26, nx: 0, ny: 1 });
     // Abstand Maschinennullpunkt (X=0) -> hinterer Blockschnitt (kleinstes X), rot.
     // Beim Kern der Blockschnitt hinten, bei der Negativschale der hintere
     // konstante Schalenrand. Innen = Wurzelebene (z0), Außen = Randebene (z1);
@@ -781,7 +781,7 @@
     ctx.fillText(`${ax.u}${mm(p.rx).padStart(8)}   ${ax.v}${mm(p.ry).padStart(8)}`, x + 10, y + 36);
     ctx.fillStyle = '#8b98a8';
     ctx.fillText(`${T(info.tag)} ${fmt(info.t)} / ${fmt(info.tot)}   ${T('Zeile ')}${m ? m.line + 1 : 0}`, x + 10, y + 54);
-    ctx.fillText(`Segment ${m ? m.seg + 1 : 1}${m && m.rapid ? T('   G0 Eilgang') : ''}`, x + 10, y + 70);
+    ctx.fillText(`${T('Segment ')}${m ? m.seg + 1 : 1}${m && m.rapid ? T('   G0 Eilgang') : ''}`, x + 10, y + 70);
     ctx.restore();
   }
 

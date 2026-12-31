@@ -2267,7 +2267,7 @@
     });
     if (!allOn) {
       state.segments.forEach((_, k) => {
-        App.boolRow(gs.body, 'Segment ' + (k + 1), () => e.segs.indexOf(k) >= 0, v => {
+        App.boolRow(gs.body, T('Segment ') + (k + 1), () => e.segs.indexOf(k) >= 0, v => {
           const i = e.segs.indexOf(k);
           if (v && i < 0) e.segs.push(k);
           else if (!v && i >= 0) e.segs.splice(i, 1);
