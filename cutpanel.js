@@ -572,9 +572,37 @@
     if (App.tabMenuUpdate) { try { App.tabMenuUpdate(); } catch (e) {} }
   };
 
+  // ---------- Leitstand im Reiter „Maschine" ----------
+  // Simulation, Programm, Start/Pause/Abbruch, Regler und Not-Halt gibt es nur einmal (Reiter
+  // „Schneiden", data-dock). Beim Wechsel in den Reiter „Maschine" wandern sie in dessen Felder
+  // (data-dockslot) und beim Wechsel zu „Schneiden" zurück an ihre alte Stelle. Gleiche Elemente
+  // = gleiche Verdrahtung und gleicher Zustand, auch während eines laufenden Schnitts.
+  const dockHome = new Map();                 // Element -> Platzhalter an der Stelle im Reiter „Schneiden"
+  App.dockCut = function (name) {
+    if (name !== 'cut' && name !== 'machine') return;
+    document.querySelectorAll('[data-dock]').forEach(el => {
+      if (!dockHome.has(el)) { const c = document.createComment('dock:' + el.dataset.dock); el.before(c); dockHome.set(el, c); }
+      const slot = document.querySelector('[data-dockslot="' + el.dataset.dock + '"]');
+      if (name === 'machine' && slot) { if (el.parentElement !== slot) slot.appendChild(el); }
+      else if (dockHome.get(el).nextSibling !== el) dockHome.get(el).after(el);
+    });
+  };
+  // Seitenleiste im Reiter „Maschine" aus-/einblenden (mehr Platz für die Simulation).
+  const LS_WIDE = 'hotwire-machineWide';
+  try { App.machineWide = localStorage.getItem(LS_WIDE) === '1'; } catch (e) {}
+  function wireSideBtn() {
+    const b = document.getElementById('mSideBtn'); if (!b) return;
+    b.onclick = () => {
+      App.machineWide = !App.machineWide;
+      try { localStorage.setItem(LS_WIDE, App.machineWide ? '1' : '0'); } catch (e) {}
+      document.getElementById('app').classList.toggle('nosidebar', App.machineWide);
+    };
+  }
+
   // ---------- Verdrahtung (aus app.js wireUp) ----------
   function cutWireUp() {
     if (!window.GrblPanel || !window.Sim3D) return;
+    wireSideBtn();
     Sim3D.mountMonitor('cSimM');         // gleicher Renderer im Reiter „Schneiden" (folgt Ausführung)
     // Quelle „DXF-Formen" nur anbieten, wenn das DXF-Formen-Modul mitgebaut ist.
     if (!App.buildDxfScene) {

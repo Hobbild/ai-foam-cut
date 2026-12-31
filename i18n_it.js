@@ -12,6 +12,17 @@
   'use strict';
   if (!window.I18N || !window.I18N.dict) return;
   window.I18N.dict.it = {
+    // ---------- Reiter „Maschine": Leitstand ----------
+    "◧ Seitenleiste": "◧ Pannello laterale",
+    "Blendet die Maschineneinstellungen links ein oder aus — ausgeblendet hat die Simulation mehr Platz.": "Mostra o nasconde le impostazioni macchina a sinistra — nascoste, la simulazione ha più spazio.",
+    "Position und Handfahrt": "Posizione e movimento manuale",
+    "Kurz drücken = ein Schritt · Halten = fahren bis zum Loslassen": "Clic breve = un passo · Tieni premuto = si muove finché rilasci",
+    "Beide Portale": "Entrambi",
+    "⌖ Nullpunkt hier setzen": "⌖ Imposta zero qui",
+    "Schaltet den Draht aus und fährt erst horizontal, dann vertikal auf den Nullpunkt. Löst vorher einen Not-Halt auf (Soft-Reset + $X).": "Spegne il filo e va allo zero, prima in orizzontale e poi in verticale. Prima annulla un eventuale arresto di emergenza (soft reset + $X).",
+    "Alarm quittieren ($X)": "Sblocca allarme ($X)",
+    "Hebt eine Alarm-Sperre auf ($X), z. B. nach Endschalter-Auslösung oder abgebrochenem Homing.": "Annulla un blocco d'allarme ($X), p. es. dopo lo scatto di un finecorsa o un homing interrotto.",
+    "Erscheint, solange ein Endschalter gedrückt ist: Hard-Limits werden kurz abgeschaltet, die Achse fährt vom Schalter weg, danach werden die Hard-Limits wieder eingeschaltet.": "Appare finché un finecorsa è premuto: gli hard limit vengono disattivati brevemente, l'asse si allontana dal finecorsa, poi gli hard limit vengono riattivati.",
     // ---------- kernteilung.js ----------
     "nicht gewählt": "non selezionato",
     "Lage angeben": "Indica la posizione",

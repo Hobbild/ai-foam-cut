@@ -435,6 +435,12 @@ Machine parameters (sidebar) and control/connection (view on the right).
 
 ### View: control (grblHAL / Mega 5X)
 
+Everything on one page: controls on the left, program and console in the middle,
+the 3D simulation on the right (it also follows the cut). Simulation, program and
+Start/Pause/Abort are the same as in the Cutting tab. While a cut is running or
+paused, jogging, zero and the heating slider are locked; emergency stop, abort and
+heating OFF stay available. **◧ Side panel** hides the settings on the left.
+
 **Card "Connection":**
 - **Controller** – *grblHAL* or *Mega 5X (grbl-mega-5x)*.
 - **Baud rate** – 115200 / 250000 / 57600.
@@ -447,9 +453,10 @@ Machine parameters (sidebar) and control/connection (view on the right).
   to 0.
 
 **Card "Jogging":**
-- **Step [mm]** – 0.1 / 1 / 5 / 10 / 50.
+- **Step [mm]** – 0.1 / 1 / 5 / 10 / 50 / 100 or any value.
 - **Feed [mm/min]** – jog speed.
-- **Axis buttons** – move each axis manually (manual homing).
+- **Arrow pads** – left tower, both towers, right tower, also diagonally. Tap = one
+  step, hold = move until released.
 
 **Card "Wire heating · M3 S / M5":**
 - **Slider (0–100 %)** – heating power. **Set** – apply (`M3 S`). **OFF** –

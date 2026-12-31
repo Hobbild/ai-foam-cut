@@ -35,6 +35,7 @@
     // dann auf den Tragflächendesigner zurückfallen statt ins Leere zu schalten.
     const viewEl = document.getElementById(viewName + 'View');
     if (!viewEl) { if (name !== 'wing') switchView('wing'); return; }
+    if (App.dockCut) App.dockCut(name);                // Simulation/Programm im sichtbaren Reiter (Schneiden/Maschine)
     viewEl.classList.add('active');
     // Beim Reiterwechsel immer ganz nach oben: die Ansicht selbst, alle darin
     // scrollbaren Bereiche und die Sidebar (Reiter-spezifischer Inhalt).
@@ -52,7 +53,7 @@
     if (tabChanged && App.sideOnDemand.indexOf(name) >= 0) App.buildSidebar();
     applySidebarFilter();                              // Sidebar an den Reiter anpassen
     // Projektübersicht: keine Seitenleiste, alles mittig (overview.js)
-    document.getElementById('app').classList.toggle('nosidebar', name === 'material');
+    document.getElementById('app').classList.toggle('nosidebar', name === 'material' || (name === 'machine' && !!App.machineWide));
     if (name === 'machine' && window.GrblPanel) GrblPanel.refreshAxes();   // Achsnamen können sich geändert haben
     if (name === 'material' || name === 'matdb') renderMaterial();
     // Untere Status-/Info-Anzeige in Tragflächendesigner und Kernschneiden

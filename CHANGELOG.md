@@ -6,6 +6,14 @@ Neueste Einträge oben.
 
 ## [Unveröffentlicht]
 
+### Reiter „Maschine“ neu: alles auf einer Seite (2026-12-31)
+- **3D-Simulation im Reiter „Maschine“**, auch während des Schnitts. Links die Bedienung, in der Mitte Programm, Regler und Konsole, rechts groß die Simulation. Simulation, Programm, Start/Pause/Abbruch und Not-Halt sind dieselben Elemente wie im Reiter „Schneiden“; der Wechsel zwischen beiden Reitern ist jederzeit möglich, auch im laufenden Schnitt.
+- **Handfahrt mit Pfeilkreuzen** für linkes Portal, beide Portale und rechtes Portal, neu auch diagonal. Schrittweiten als Knöpfe, Vorschub zusätzlich als Schieber.
+- **Sperre während des Schnitts:** Handfahrt, Nullpunkt, Referenzfahrt und das Einschalten der Heizung sind im Reiter „Maschine“ gesperrt, solange ein Schnitt läuft oder pausiert. Not-Halt, Abbruch und Heizung AUS bleiben frei; der Not-Halt ist immer sichtbar.
+- **Neu: „Fahren auf Nullpunkt“** steht dort jederzeit bereit. **Seitenleiste** lässt sich ausblenden.
+- **Behoben (alle Handfahrt-Knöpfe):** Wurde die Maus auf einem Knopf gedrückt und auf einem anderen losgelassen, fuhr der andere einen Schritt. Rechtsklick löst keine Fahrt mehr aus, und beim Fensterwechsel mit gedrückter Taste hält die Dauerfahrt an.
+- Mit einer nachgebildeten GRBL-Steuerung geprüft, noch nicht an einer echten Maschine.
+
 ### Programmoberfläche auf Italienisch (2026-12-31)
 - **Neue Sprache Italiano** unter Einstellungen → Sprache, mit den Fachbegriffen des Modellbaus (Rumpf = fusoliera, Rippe = centina, Holm = longherone). Sie gilt sofort und bleibt gespeichert, auch beim Öffnen der HTML-Datei ohne Server.
 - Startfenster zur Maschinenauswahl ebenfalls auf Italienisch. Lizenztexte und Handbuch gibt es weiterhin nur auf Deutsch und Englisch; das Programm zeigt dann die englische Fassung des Lizenztexts.

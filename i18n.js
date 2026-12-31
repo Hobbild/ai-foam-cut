@@ -120,6 +120,17 @@
   //  & statt &amp;, < statt &lt;).
   // =====================================================================
   DICT.en = {
+    // ---------- Reiter „Maschine": Leitstand ----------
+    "◧ Seitenleiste": "◧ Side panel",
+    "Blendet die Maschineneinstellungen links ein oder aus — ausgeblendet hat die Simulation mehr Platz.": "Shows or hides the machine settings on the left — hidden, the simulation gets more room.",
+    "Position und Handfahrt": "Position and jogging",
+    "Kurz drücken = ein Schritt · Halten = fahren bis zum Loslassen": "Tap = one step · Hold = move until released",
+    "Beide Portale": "Both towers",
+    "⌖ Nullpunkt hier setzen": "⌖ Set zero here",
+    "Schaltet den Draht aus und fährt erst horizontal, dann vertikal auf den Nullpunkt. Löst vorher einen Not-Halt auf (Soft-Reset + $X).": "Turns the wire off and moves to zero, first horizontally, then vertically. Clears an emergency hold first (soft reset + $X).",
+    "Alarm quittieren ($X)": "Clear alarm ($X)",
+    "Hebt eine Alarm-Sperre auf ($X), z. B. nach Endschalter-Auslösung oder abgebrochenem Homing.": "Clears an alarm lock ($X), e.g. after a limit switch was triggered or homing was aborted.",
+    "Erscheint, solange ein Endschalter gedrückt ist: Hard-Limits werden kurz abgeschaltet, die Achse fährt vom Schalter weg, danach werden die Hard-Limits wieder eingeschaltet.": "Shown while a limit switch is pressed: hard limits are briefly disabled, the axis moves off the switch, then hard limits are enabled again.",
     // ---------- Strak-Automatik (strakauto.js) ----------
     "Bitte zuerst ein Wurzelprofil wählen.": "Please choose a root airfoil first.",
     "Im Tragflächendesigner ist kein Wurzelprofil vorhanden.": "There is no root airfoil in the wing designer.",
