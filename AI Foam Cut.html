@@ -485,6 +485,18 @@
   #machSetup .modal>.body{flex:1;min-height:0;padding:0;overflow-y:auto}
   #machSetup #side{overflow:visible;border:0;padding:12px;columns:2 400px;column-gap:14px}
   #machSetup #side>*{break-inside:avoid}
+  /* FluidNC auf ESP32 (espflash.js) */
+  #espFlash .modal{width:min(640px,100%)}
+  #espFlash h3{font-size:13px;margin:14px 0 6px}
+  #espFlash .esp-mode{display:flex;gap:9px;align-items:flex-start;margin:7px 0;cursor:pointer}
+  #espFlash .esp-mode input{flex:none;margin-top:2px}
+  #espFlash progress{width:100%;margin:6px 0;display:none}
+  #espFlash.busy progress{display:block}
+  #espFlash .esp-hint{font-size:12px;color:var(--muted);margin:4px 0}
+  #espStep{margin-top:10px}
+  #espResult div{margin:4px 0}
+  #espFlash .esp-ok{color:var(--good,#4cc38a)} #espFlash .esp-bad{color:var(--bad)}
+  #espLog{max-height:180px;overflow:auto;font-size:11px;white-space:pre-wrap;margin:6px 0 0}
   /* Start / Pause / Abbruch */
   .mc-run .runrow{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 7px !important}
   .mc-run .runrow button{min-height:36px;font-size:13px;font-weight:700}
@@ -1627,6 +1639,7 @@
             <select id="mFirmware" title="Steuerung">
               <option value="grblhal">grblHAL</option>
               <option value="mega5x">Mega 5X (grbl-mega-5x)</option>
+              <option value="fluidnc">FluidNC (ESP32)</option>
             </select>
             <select id="mBaud" title="Baudrate">
               <option>115200</option><option>250000</option><option>57600</option>
@@ -2067,8 +2080,8 @@
   </div>
   <div class="body"><canvas id="cSeg3d"></canvas></div>
 </div>
-<script src="i18n.js?v=20261231it2"></script>
-<script src="i18n_it.js?v=20261231it2"></script>
+<script src="i18n.js?v=20261231esp1"></script>
+<script src="i18n_it.js?v=20261231esp1"></script>
 <script src="theme.js?v=20261017c"></script>
 <script src="safety.js?v=20261022tr2"></script>
 <script src="airfoil.js?v=20261010despike"></script>
@@ -2085,7 +2098,7 @@
 <script src="hotwire_gcode.js?v=20261226nose1"></script>
 <script src="sweeprot.js?v=20261126swmin"></script>
 <script src="earcut.js?v=20261004gerade2"></script>
-<script src="grbl.js?v=20261129frcon"></script>
+<script src="grbl.js?v=20261231esp1"></script>
 <script src="viewcube.js?v=20261005home"></script>
 <script src="sim3d.js?v=20261231it1"></script>
 <script src="simmodel.js?v=20261004gerade2"></script>
@@ -2093,7 +2106,7 @@
 <script src="occt_wasm.js?v=20261018asm"></script>
 <script src="model3d.js?v=20261031ecken2"></script>
 <script src="model3d_gcode.js?v=20261025wn"></script>
-<script src="core.js?v=20261126swmin"></script>
+<script src="core.js?v=20261231esp1"></script>
 <script src="cad.js?v=20261231it1"></script>
 <script src="cadpdf.js?v=20261224exp1"></script>
 <script src="gcode.js?v=20261224exp1"></script>
@@ -2187,6 +2200,9 @@
 <script src="profedit.js?v=20261231it1"></script>
 <script src="tabmenu.js?v=20261226e"></script>
 <script src="undo.js?v=20261226e"></script>
+<script src="esptool_lib.js?v=20261231esp1"></script>
+<script src="fluidnc_fw.js?v=20261231esp1"></script>
+<script src="espflash.js?v=20261231esp1"></script>
 <script src="app.js?v=20261231it1"></script>
 </body>
 </html>

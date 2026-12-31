@@ -267,7 +267,7 @@
       header: '', footer: '',
       maxTravelH: 0, maxTravelV: 0,        // max. Fahrweg Portale horiz./vert. (mm); 0 = kein Limit
       maxFeed: 0,                          // max. Vorschub (mm/min); 0 = kein Limit
-      firmware: 'grblhal',                 // Maschinensteuerung im Reiter „Schneiden“: 'grblhal' | 'mega5x'
+      firmware: 'grblhal',                 // Maschinensteuerung im Reiter „Schneiden“: 'grblhal' | 'mega5x' | 'fluidnc'
       // Warnungen (Simulation + Reiter „Schneiden“) einzeln abschaltbar — Menü
       // „Maschinengrenzen & Warnungen“ im Reiter „Maschine“.
       warnNeg: true,                       // Portal fährt ins Negative (< 0, Maschinennullpunkt)

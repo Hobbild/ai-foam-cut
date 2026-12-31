@@ -440,6 +440,12 @@ the 3D simulation on the right (it also follows the cut). Simulation, program an
 Start/Pause/Abort are the same as in the Cutting tab. While a cut is running or
 paused, jogging, zero and the heating slider are locked; emergency stop, abort and
 heating OFF stay available. **⚙ Machine settings** opens all settings in a window.
+
+**Loading FluidNC onto an ESP32:** *⚙ Machine settings → Load FluidNC onto ESP32 …* Switch off the power for motors and wire
+first; the ESP32 is only connected to USB. *First installation* erases the ESP32 and writes the firmware, *Update firmware* keeps
+the configuration, *Load configuration only* replaces `config.yaml` with your .yaml file. If the ESP32 is not found, hold the BOOT
+button while starting. By default FluidNC opens its own WiFi network with a well-known password; change it in the FluidNC settings
+or switch WiFi off with `$WiFi/Mode=Off`.
 (The groups listed under “Sidebar” above are in this window.)
 
 **Card "Connection":**

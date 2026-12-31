@@ -21,12 +21,21 @@
   //   grblhal  = grblHAL-4-Achs-Treiber
   //   mega5x   = rcKeith „GRBL HotWire Mega 5X" (Fork von grbl-mega-5x 1.2,
   //              GRBL-1.1/1.2-kompatibel; Achsen X Y Z A, Arduino Mega 2560)
+  //   fluidnc  = FluidNC auf ESP32: Maschinenwerte stehen in der config.yaml, die
+  //              $-Nummern sind nur zum Lesen da (yaml: true)
   const FIRMWARES = {
     grblhal: { name: 'grblHAL',   baud: 115200, sMax: 1000, settingsTitle: 'grblHAL-Einstellungen ($$)' },
-    mega5x:  { name: 'Mega 5X',   baud: 115200, sMax: 1000, settingsTitle: 'Mega 5X-Einstellungen ($$)' }
+    mega5x:  { name: 'Mega 5X',   baud: 115200, sMax: 1000, settingsTitle: 'Mega 5X-Einstellungen ($$)' },
+    fluidnc: { name: 'FluidNC',   baud: 115200, sMax: 1000, settingsTitle: 'FluidNC-Werte ($$)', yaml: true }
   };
   let firmware = 'grblhal';           // aktives Profil
   const fw = () => FIRMWARES[firmware] || FIRMWARES.grblhal;
+  // FluidNC lehnt $-Nummern ab oder vergisst sie beim Neustart: vor dem Senden erklären, wo der Wert steht.
+  function yamlOnly() {
+    if (!fw().yaml) return false;
+    alert(T('Bei FluidNC steht dieser Wert in der .yaml-Datei. Dort ändern und unter „FluidNC auf ESP32 laden …“ neu laden.'));
+    return true;
+  }
 
   // ---------- GRBL über Web Serial --------------------------------------
   class Grbl {
@@ -597,6 +606,7 @@
     const e = homingRows[s.n];
     if (!e) return;
     if (!grbl.connected) { alert(T('Erst mit der Maschine verbinden.')); if (e.s.type === 'mask') syncHomingMask(s.n); return; }
+    if (yamlOnly()) { syncHomingMask(s.n); return; }
     let val;
     if (s.type === 'mask') {
       let mask = 0;
@@ -672,6 +682,7 @@
   async function sendSetting(entry) {
     const s = entry.s;
     if (!grbl.connected) { alert(T('Erst mit der Maschine verbinden.')); syncSettingRow(entry); return; }
+    if (yamlOnly()) { syncSettingRow(entry); return; }
     let val;
     if (s.type === 'mask') {
       let mask = 0;
@@ -820,6 +831,7 @@
   // Aktuellen Stand der Checkboxen als $3-Maske an die Steuerung senden.
   async function sendInvertMask() {
     if (!grbl.connected) { alert(T('Erst mit der Maschine verbinden.')); syncInvertChecks(); return; }
+    if (yamlOnly()) { syncInvertChecks(); return; }
     let mask = 0, i = 0;
     for (const [letter, cb] of Object.entries(invertChecks)) {
       if (cb.checked) mask |= (1 << bitOf(letter, i));
@@ -1375,6 +1387,7 @@
     const lbl = $('#mConnLbl'); if (lbl) lbl.textContent = T('Verbindung · ') + p.name + T(' (Web Serial)');
     const setBtn = $('#mSettingsBtn'); if (setBtn) setBtn.textContent = p.name + T(' Einstellungen');
     const h2 = document.querySelector('#grblSettings .head h2'); if (h2) h2.textContent = T(p.settingsTitle);
+    if (window.EspFlash) window.EspFlash.label();
   }
 
   function setFirmware(id, opts) {
@@ -1730,6 +1743,7 @@
       if (!grbl.connected) { alert(T('Nicht verbunden.')); return; }
       const changed = Object.entries(setMap).filter(([, e]) => e.inp.value !== e.orig);
       if (!changed.length) { $('#setStatus').textContent = T('Keine Änderungen.'); return; }
+      if (yamlOnly()) return;
       let errs = 0;
       for (const [n, e] of changed) {
         e.tr.style.outline = '';
