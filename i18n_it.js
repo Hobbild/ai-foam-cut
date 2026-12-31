@@ -1684,7 +1684,6 @@
     "AUS: Zeilen werden paketweise vorausgeschickt (füllt den Empfangspuffer der Steuerung, läuft am ruhigsten). EIN: jede Zeile erst nach dem ok der vorigen — weniger Vorlauf, die Regler für Vorschub und Heizung sind nur dann bedienbar.": "OFF: le righe vengono inviate in anticipo a pacchetti (riempie il buffer del controller, funzionamento più regolare). ON: ogni riga solo dopo l'ok della precedente — meno anticipo, solo così sono utilizzabili i cursori di avanzamento e riscaldamento.",
     "Echtzeit senden (Zeile für Zeile) — Regler aktiv": "Invio in tempo reale (riga per riga) — cursori attivi",
     "3D-Simulation während des Schnitts": "Simulazione 3D durante il taglio",
-    "⚠ Experimentell — noch nicht an der Maschine getestet: Echtzeit senden, Regler für Vorschub/Heizung und 3D-Simulation während des Schnitts.": "⚠ Sperimentale — non ancora provato sulla macchina: invio in tempo reale, cursori di avanzamento/riscaldamento e simulazione 3D durante il taglio.",
     "EIN: der 3D-Monitor zeigt während des Schnitts die tatsächlich gefahrene Stelle (aus der Maschinenposition). AUS: der Monitor bleibt während des Schnitts stehen und wird nicht gezeichnet (spart Rechenzeit). Jederzeit umschaltbar.": "ON: durante il taglio il monitor 3D mostra il punto effettivamente raggiunto (dalla posizione macchina). OFF: durante il taglio il monitor resta fermo e non viene disegnato (risparmia calcolo). Commutabile in ogni momento.",
     "Export": "Esporta",
     "Import": "Importa",

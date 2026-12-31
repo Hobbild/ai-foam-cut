@@ -3887,7 +3887,6 @@
     "AUS: Zeilen werden paketweise vorausgeschickt (füllt den Empfangspuffer der Steuerung, läuft am ruhigsten). EIN: jede Zeile erst nach dem ok der vorigen — weniger Vorlauf, die Regler für Vorschub und Heizung sind nur dann bedienbar.": "OFF: lines are sent ahead in packets (fills the controller's receive buffer, runs smoothest). ON: each line only after the ok of the previous one — less lead, the feed and heat controls are only usable then.",
     "Echtzeit senden (Zeile für Zeile) — Regler aktiv": "Send in real time (line by line) — controls active",
     "3D-Simulation während des Schnitts": "3D simulation during the cut",
-    "⚠ Experimentell — noch nicht an der Maschine getestet: Echtzeit senden, Regler für Vorschub/Heizung und 3D-Simulation während des Schnitts.": "⚠ Experimental — not yet tested on a machine: real-time sending, feed/heat controls and 3D simulation during the cut.",
     "EIN: der 3D-Monitor zeigt während des Schnitts die tatsächlich gefahrene Stelle (aus der Maschinenposition). AUS: der Monitor bleibt während des Schnitts stehen und wird nicht gezeichnet (spart Rechenzeit). Jederzeit umschaltbar.": "ON: during the cut the 3D monitor shows the position actually being cut (from the machine position). OFF: the monitor stays still and is not redrawn during the cut (saves computing time). Can be switched at any time.",
     "3D-Simulation während des Schnitts: EIN.": "3D simulation during the cut: ON.",
     "3D-Simulation während des Schnitts: AUS.": "3D simulation during the cut: OFF.",
