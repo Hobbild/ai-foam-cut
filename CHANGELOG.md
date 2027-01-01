@@ -9,6 +9,7 @@ Neueste Einträge oben.
 ### Eigenes Programmfenster (.exe): Sprache und Dialoge (2027-01-01)
 - **Startet in der Sprache von Windows** (Deutsch, Englisch, Italienisch), solange keine gewählt ist. Die Anschlussauswahl und ihre Meldungen gibt es jetzt auch auf Englisch und Italienisch.
 - **Behoben:** In der Projektbibliothek („Aktuelles Projekt ablegen“, „Bearbeiten“) und in der Profildatenbank („Als Kopie speichern“, „NACA-Profil anlegen…“) passierte im eigenen Programmfenster nichts, weil Electron `window.prompt()` nicht kennt.
+- **Behoben:** Beim Schließen des Programmfensters konnte die Einstellungsdatei leer zurückbleiben, und alle Maschineneinstellungen waren weg. Sie wird jetzt nur noch als Ganzes ersetzt.
 - `build_tool_electron.py` baut die Windows-exe jetzt auch unter Linux, ohne wine (`--cli --target win`).
 
 ### Reiter „Maschine“ neu: alles auf einer Seite (2026-12-31)

@@ -82,6 +82,25 @@ function nativeSave(name, data, again) {
   return p;
 }
 
+/**
+ * Datei ganz oder gar nicht ersetzen: erst daneben schreiben, dann umbenennen,
+ * beides synchron. Die Seite speichert beim Schliessen des Fensters, waehrend
+ * sich das Programm beendet - ein abgebrochenes fs.writeFile liess dabei eine
+ * LEERE Einstellungsdatei zurueck.
+ */
+function writeWhole(file, data) {
+  const tmp = file + '.tmp';
+  try {
+    fs.writeFileSync(tmp, data);
+    fs.renameSync(tmp, file);
+    return true;
+  } catch (e) {
+    // Umbenennen gesperrt (Virenscanner, OneDrive): direkt schreiben.
+    try { fs.writeFileSync(file, data); return true; } catch (e2) { return false; }
+    finally { try { fs.unlinkSync(tmp); } catch (e3) {} }
+  }
+}
+
 function sendJson(res, data, status) {
   const buf = Buffer.isBuffer(data) ? data : Buffer.from(data, 'utf-8');
   res.statusCode = status || 200;
@@ -123,10 +142,8 @@ function createServer(rootDir, getState) {
         const chunks = [];
         req.on('data', c => chunks.push(c));
         req.on('end', () => {
-          fs.writeFile(st.settingsFile, Buffer.concat(chunks), err => {
-            if (err) sendJson(res, '{"ok":false}', 500);
-            else sendJson(res, '{"ok":true}');
-          });
+          const ok = writeWhole(st.settingsFile, Buffer.concat(chunks));
+          sendJson(res, ok ? '{"ok":true}' : '{"ok":false}', ok ? 200 : 500);
         });
         req.on('error', () => sendJson(res, '{"ok":false}', 500));
         return;
@@ -189,7 +206,8 @@ function createServer(rootDir, getState) {
         const chunks = [];
         req.on('data', c => chunks.push(c));
         req.on('end', () => {
-          fs.writeFile(file, Buffer.concat(chunks), err => { if (err) sendJson(res, '{"ok":false}', 500); else sendJson(res, '{"ok":true}'); });
+          const ok = writeWhole(file, Buffer.concat(chunks));
+          sendJson(res, ok ? '{"ok":true}' : '{"ok":false}', ok ? 200 : 500);
         });
         req.on('error', () => sendJson(res, '{"ok":false}', 500));
         return;
