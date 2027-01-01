@@ -735,7 +735,7 @@ Der Leitstand für den Schnitt: links die Bedienung, in der Mitte Programm und K
 - **Verbindung** – Steuerung (*grblHAL* oder *Mega 5X*), Baudrate, **Port wählen & verbinden**. Die Verbindung läuft über Web Serial, im Programmfenster ohne weitere Treiber.
 - **Nullpunkt hier setzen**, **Fahren auf Nullpunkt**, **Referenzfahrt**, **Alarm quittieren**.
 - **Handfahrt** – zwei Pfeilkreuze: linkes und rechtes Portal, auch diagonal. Mit **Bewegung gekoppelt halten** fahren beide Portale gemeinsam, egal welches Kreuz gedrückt wird. Kurz drücken fährt einen Schritt, Halten fährt bis zum Loslassen. Schrittweite und Vorschub stehen darunter.
-- **Drahtheizung** – Schieberegler, *Setzen* und *AUS*.
+- **Drahtheizung** – Schieberegler, *EIN* und *AUS*. *EIN* sendet immer `M3 S…`, bei 0 % also `M3 S0`; nur *AUS* sendet `M5`. Damit ein FluidNC-Relais auch bei S0 schaltet, muss in der .yaml-Datei `disable_with_s0: false` stehen.
 - **GRBL-Einstellungen ($$)** – alle Einstellungen der Steuerung (Schritte/mm, Beschleunigung, Homing, Endschalter, Achsrichtungen …) direkt aus dem Programm lesen und ändern.
 - **Konsole** – beliebige Befehle an die Steuerung schicken.
 

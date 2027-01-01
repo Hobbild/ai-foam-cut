@@ -467,7 +467,7 @@ or switch WiFi off with `$WiFi/Mode=Off`.
   pad is pressed.
 
 **Card "Wire heating · M3 S / M5":**
-- **Slider (0–100 %)** – heating power. **Set** – apply (`M3 S`). **OFF** –
+- **Slider (0–100 %)** – heating power. **ON** – apply (`M3 S`, also `M3 S0` at 0 %). **OFF** –
   heating off (`M5`). Duty = S / $30.
 
 ---

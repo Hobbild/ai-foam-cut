@@ -1448,6 +1448,7 @@
     "Drahtheizung · M3 S / M5": "Riscaldamento filo · M3 S / M5",
     "Setzen": "Imposta",
     "AUS": "OFF",
+    "EIN": "ON",
     "Stellsignal am Spindel-PWM-Ausgang. Duty = S / $30.": "Segnale di comando sull'uscita PWM mandrino. Duty = S / $30.",
     "3D-Simulation": "Simulazione 3D",
     "▶ Simulieren": "▶ Simula",

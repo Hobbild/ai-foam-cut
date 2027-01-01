@@ -1056,6 +1056,7 @@
     "Drahtheizung · M3 S / M5": "Wire heating · M3 S / M5",
     "Setzen": "Set",
     "AUS": "OFF",
+    "EIN": "ON",
     "Stellsignal am Spindel-PWM-Ausgang. Duty = S / $30.": "Control signal on the spindle PWM output. Duty = S / $30.",
 
     // ---------- Schneiden ----------

@@ -325,14 +325,15 @@
     // Dauer-Handfahrt endet mit jogCancel: 0x85 bricht nur den Jog-Puffer sanft
     // ab (verwirft die noch nachgeschobenen kleinen Jogs), ohne Soft-Reset.
     jogCancel() { return this.rt(0x85); }
-    wire(pct) {
+    // on = Knopf EIN: auch bei 0 % M3 S0 senden (Relais-Ausgang schaltet), nie M5. Ohne on ist 0 = AUS.
+    wire(pct, on) {
       const sMax = (FIRMWARES[firmware] || {}).sMax || WIRE_S_MAX;
       // Schaltausgang (Relais/SSR) parallel zur Heizung — dieselbe Einstellung
       // wie im erzeugten G-Code (state.cfg.relayOut, siehe applyRelay in
       // gcodegen.js). Reihenfolge wie dort: EIN vor M3, AUS nach M5.
       const c = (window.App && App.state && App.state.cfg) || {};
       const rel = c.relayOut && window.App && App.relayCmds ? App.relayCmds(c) : null;
-      if (pct <= 0) {
+      if (!on && pct <= 0) {
         const p = this.send('M5');
         return rel && rel.off ? p.then(() => this.send(rel.off)) : p;
       }
@@ -1768,7 +1769,7 @@
     $('#mWire').oninput = e => $('#mWireVal').textContent = e.target.value + ' %';
     $('#mWireSet').onclick = () => {
       if (window.App && App.safetyOk && !App.safetyOk()) return;
-      grbl.wire(parseFloat($('#mWire').value));
+      grbl.wire(parseFloat($('#mWire').value), true);
     };
     $('#mWireOff').onclick = () => { $('#mWire').value = 0; $('#mWireVal').textContent = '0 %'; grbl.wire(0); };
 
