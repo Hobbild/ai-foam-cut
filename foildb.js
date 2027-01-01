@@ -752,7 +752,7 @@
       const b1 = mk('button', null, T('Übernehmen')); b1.title = T('Dieses Profil in der Datenbank mit der Bearbeitung überschreiben');
       b1.onclick = () => { const p = computeEdit(E); if (!p) return; r.pts = clonePts(p.map(q => [q.x, q.y])); r.key = keyOf(p); metricCache.delete(r.id); U.edit = null; save(); drawList(); drawDetail(); drawCanvas(); };
       const b2 = mk('button', null, T('Als Kopie speichern')); b2.title = T('Bearbeitung als neues Profil anlegen, das Original bleibt');
-      b2.onclick = () => { const p = computeEdit(E); if (!p) return; const nm = window.prompt(T('Name des neuen Profils:'), r.name + ' mod'); if (nm == null) return;
+      b2.onclick = async () => { const p = computeEdit(E); if (!p) return; const nm = await App.askText(T('Name des neuen Profils:'), r.name + ' mod'); if (nm == null) return;
         const rec = { id: uid('p'), name: nm.trim() || (r.name + ' mod'), pts: clonePts(p.map(q => [q.x, q.y])), key: keyOf(p), file: '', src: 'edit', added: Date.now(), groups: r.groups.slice(), note: T('abgeleitet von ') + r.name };
         if (r.keepTE) rec.keepTE = true;
         db.profiles.push(rec); save(); U.edit = null; select(rec.id); };
@@ -1327,8 +1327,8 @@
     hint(g.body, 'Sammelt jedes Profil, das im Programm geladen wird (Tragflächendesigner, Auslegung, Aerodynamik, Formenbau, Rumpf, XFLR5-Import …). Die Gruppen erscheinen als Aufklappmenü bei der Profilwahl im Tragflächendesigner und in der Auslegung. Gespeichert maschinenweit — nicht im Projekt.');
     const btn = (t, fn, tip) => { const b = document.createElement('button'); b.textContent = T(t); if (tip) b.title = T(tip); b.onclick = fn; g.body.appendChild(b); return b; };
     btn('Profile importieren… (.dat/.bez)', importFiles, 'Mehrere Dateien auf einmal — Explorer-Dialog');
-    btn('NACA-Profil anlegen…', () => {
-      const code = window.prompt(T('NACA-4-Ziffern-Code (z. B. 2412):'), '2412'); if (!code) return;
+    btn('NACA-Profil anlegen…', async () => {
+      const code = await App.askText(T('NACA-4-Ziffern-Code (z. B. 2412):'), '2412'); if (!code) return;
       if (!/^\d{4}$/.test(code.trim())) { window.alert(T('Bitte vier Ziffern eingeben.')); return; }
       const p = Airfoil.naca4(code.trim(), 120); const id = add(p, { name: 'NACA ' + code.trim(), src: 'naca' });
       if (id) { select(id); draw(); }

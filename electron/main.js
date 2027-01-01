@@ -94,13 +94,26 @@ function settingsLangOf(p) {
   } catch (e) { return null; }
 }
 
+// Noch keine Sprache gespeichert (erster Start): Sprache des Betriebssystems,
+// wie i18n.js im Programmfenster.
+function systemLang() {
+  const l = String(app.getLocale() || '').slice(0, 2).toLowerCase();
+  return (l === 'en' || l === 'it') ? l : 'de';
+}
+
+// Text in der Sprache der geladenen Einstellungsdatei (Meldungen nach dem Start).
+function tr(de, en, it) {
+  const l = (state.settingsFile && settingsLangOf(state.settingsFile)) || systemLang();
+  return l === 'it' ? it : (l === 'en' ? en : de);
+}
+
 function detectLang(data) {
   const cands = [data.last, data.defaultPath].concat(data.entries.map(function (e) { return e.path; }));
   for (let i = 0; i < cands.length; i++) {
     const v = cands[i] && settingsLangOf(cands[i]);
     if (v) return v;
   }
-  return 'de';
+  return systemLang();
 }
 
 function listSettingsFiles() {
@@ -207,11 +220,11 @@ function describePorts(portList) {
     const usb = isFinite(vid);
     const bt = !usb && (/^[0-9a-f]{2}([:-][0-9a-f]{2}){5}$/i.test(pn) || /bluetooth|\bspp/i.test(disp));
     const com = /^COM\d+$/i.test(pn) || /^\/dev\//.test(pn) ? pn : '';
-    let name = disp || pn || ('Anschluss ' + p.portId);
+    let name = disp || pn || (tr('Anschluss ', 'Port ', 'Porta ') + p.portId);
     if (com && name.indexOf(com) < 0) name += ' (' + com + ')';
     const hex = function (n) { return ('000' + n.toString(16).toUpperCase()).slice(-4); };
     const detail = [
-      usb ? (USB_CHIPS[vid] || 'USB') : (bt ? 'Bluetooth - keine CNC-Steuerung' : ''),
+      usb ? (USB_CHIPS[vid] || 'USB') : (bt ? tr('Bluetooth - keine CNC-Steuerung', 'Bluetooth - not a CNC controller', 'Bluetooth - non è una scheda CNC') : ''),
       com ? '' : pn,
       usb && ('VID ' + hex(vid)), isFinite(pid) && ('PID ' + hex(pid)),
     ].filter(Boolean).join('  -  ');
@@ -230,8 +243,10 @@ function setupSerial(session, parent) {
     if (!portList.length) {
       dialog.showMessageBox(parent, {
         type: 'info', title: CFG.APP_NAME,
-        message: 'Kein serieller Anschluss gefunden.',
-        detail: 'Steuerung einschalten, USB-Kabel pruefen und ggf. den Treiber installieren.',
+        message: tr('Kein serieller Anschluss gefunden.', 'No serial port found.', 'Nessuna porta seriale trovata.'),
+        detail: tr('Steuerung einschalten, USB-Kabel pruefen und ggf. den Treiber installieren.',
+          'Switch on the controller, check the USB cable and install the driver if needed.',
+          'Accendi la scheda, controlla il cavo USB e, se serve, installa il driver.'),
       });
       callback('');
       return;
@@ -240,7 +255,7 @@ function setupSerial(session, parent) {
 
     const win = new BrowserWindow({
       width: 480, height: 360, parent: parent, modal: true, resizable: false,
-      minimizable: false, maximizable: false, title: 'Anschluss waehlen',
+      minimizable: false, maximizable: false, title: tr('Anschluss waehlen', 'Choose port', 'Scegli la porta'),
       autoHideMenuBar: true, show: false,
       webPreferences: { preload: path.join(__dirname, 'preload-serial.js'), contextIsolation: true },
     });
@@ -259,7 +274,7 @@ function setupSerial(session, parent) {
       cb(portId || '');
     };
 
-    ipcMain.handle('serial:list', function () { return describePorts(portList); });
+    ipcMain.handle('serial:list', function () { return { lang: tr('de', 'en', 'it'), ports: describePorts(portList) }; });
     ipcMain.on('serial:pick', function (_e, id) { finish(id); });
 
     win.on('closed', function () { finish(''); });
@@ -487,9 +502,14 @@ if (!app.requestSingleInstanceLock()) {
     if (port !== CFG.PREFERRED_PORTS[0]) {
       dialog.showMessageBox({
         type: 'info', title: CFG.APP_NAME,
-        message: 'Es laeuft bereits eine andere AI-Foam-Cut-Instanz.',
-        detail: 'Diese hier benutzt deshalb Port ' + port + '. Bitte die andere Instanz '
+        message: tr('Es laeuft bereits eine andere AI-Foam-Cut-Instanz.',
+          'Another AI Foam Cut instance is already running.', 'AI Foam Cut è già aperto un\'altra volta.'),
+        detail: tr('Diese hier benutzt deshalb Port ' + port + '. Bitte die andere Instanz '
           + 'schliessen - sonst schreiben beide dieselbe Einstellungsdatei.',
+          'This one therefore uses port ' + port + '. Please close the other one - '
+          + 'otherwise both write the same settings file.',
+          'Questo usa quindi la porta ' + port + '. Chiudi l\'altro programma: '
+          + 'altrimenti entrambi scrivono lo stesso file di impostazioni.'),
       });
     }
     // Zeitstempel wie in launcher.py: erzwingt nach einem Update eine frische

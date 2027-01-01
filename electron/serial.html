@@ -24,7 +24,7 @@
 </head>
 <body>
 <div class="wrap">
-  <h1>Mit welchem Anschluss ist die Steuerung verbunden?</h1>
+  <h1 id="head">Mit welchem Anschluss ist die Steuerung verbunden?</h1>
   <ul id="list" tabindex="0"></ul>
   <div class="row">
     <button class="primary" id="ok">Verbinden</button>
@@ -68,8 +68,20 @@
     else if (ev.key === 'Escape') { window.serialPick.pick(''); }
   });
 
-  window.serialPick.list().then(function (list) {
-    ports = list;
+  // Texte je Sprache; ohne Eintrag bleibt das deutsche HTML stehen.
+  var TEXTS = {
+    en: { title: 'Choose port', head: 'Which port is the controller connected to?', ok: 'Connect', cancel: 'Cancel' },
+    it: { title: 'Scegli la porta', head: 'A quale porta è collegata la scheda?', ok: 'Collega', cancel: 'Annulla' }
+  };
+
+  window.serialPick.list().then(function (d) {
+    var tx = TEXTS[d.lang];
+    if (tx) {
+      document.documentElement.lang = d.lang;
+      document.title = tx.title;
+      ['head', 'ok', 'cancel'].forEach(function (id) { document.getElementById(id).textContent = tx[id]; });
+    }
+    ports = d.ports;
     render();
     listEl.focus();
   });

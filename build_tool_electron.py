@@ -11,6 +11,7 @@ nur den Electron-Teil hinzu: electron/config.js und package.json anpassen,
 node_modules verlinken, electron-builder aufrufen.
 
 Ziele: Windows (.exe), Linux (AppImage) und macOS (.app im zip, je Prozessor).
+Die Windows-exe entsteht unter Windows oder Linux (ohne wine).
 Linux und macOS packt electron-builder nicht unter Windows - dort laeuft der
 Bau in WSL (siehe wslbuild.py, "Linux-Werkzeuge einrichten"). Unter Linux
 oder macOS laeuft er direkt.
@@ -235,6 +236,11 @@ def patch_package_json(src, name, version, target, stage_files):
         b.setdefault("win", {})["artifactName"] = "${productName}.${ext}"
         b.setdefault("portable", {})["artifactName"] = "${productName}.${ext}"
         b["portable"]["unpackDirName"] = "AIFoamCut"
+        if os.name != "nt":
+            # Unter Linux fehlt rcedit (braucht wine): Symbol und Versionsangaben
+            # schreibt stattdessen tools/win_resources.js.
+            b["win"]["signAndEditExecutable"] = False
+            b["afterPack"] = os.path.join(HERE, "tools", "win_resources.js")
     return json.dumps(pkg, indent=2, ensure_ascii=False)
 
 
@@ -260,8 +266,6 @@ def run_build(cfg, log, cancel=None):
     target = cfg.get("target", "win")
     if target not in TARGETS:
         raise RuntimeError("Unbekanntes Ziel: %r" % target)
-    if target == "win" and os.name != "nt":
-        raise RuntimeError("Die Windows-exe laesst sich nur unter Windows bauen.")
     if target == "mac" and not os.path.isfile(os.path.join(HERE, MAC_ICON)):
         raise RuntimeError("%s fehlt - einmal \"python make_icon.py\" laufen lassen." % MAC_ICON)
 

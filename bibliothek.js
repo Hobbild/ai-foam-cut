@@ -112,13 +112,13 @@
   async function reload() { try { items = (await dbAll()) || []; } catch (e) { items = []; console.warn('Bibliothek', e); } items.sort((a, b) => (b.t || 0) - (a.t || 0)); draw(); }
 
   function toast(m) { if (App.toast) App.toast(m); }
-  function ask(label, def) { const v = prompt(T(label), def || ''); return v == null ? null : v.trim(); }
+  async function ask(label, def) { const v = await App.askText(T(label), def || ''); return v == null ? null : v.trim(); }   // prompt() fehlt in Electron
 
   async function addCurrent() {
     if (!App.projectData) return;
-    const name = ask('Name in der Bibliothek:', state.projectName || T('Projekt')); if (!name) return;
-    const cat = ask('Kategorie (z. B. Segler, Nurflügel, Rumpf):', catSel || ''); if (cat == null) return;
-    const desc = ask('Kurzbeschreibung (optional):', ''); if (desc == null) return;
+    const name = await ask('Name in der Bibliothek:', state.projectName || T('Projekt')); if (!name) return;
+    const cat = await ask('Kategorie (z. B. Segler, Nurflügel, Rumpf):', catSel || ''); if (cat == null) return;
+    const desc = await ask('Kurzbeschreibung (optional):', ''); if (desc == null) return;
     const data = App.projectData();
     await dbPut({ id: 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name, cat, desc, t: Date.now(), data });
     toast(T('In der Bibliothek abgelegt:') + ' ' + name); reload();
@@ -130,9 +130,9 @@
   }
   async function editItem(id) {
     const r = await dbGet(id); if (!r) return;
-    const name = ask('Name:', r.name); if (!name) return;
-    const cat = ask('Kategorie:', r.cat); if (cat == null) return;
-    const desc = ask('Beschreibung:', r.desc); if (desc == null) return;
+    const name = await ask('Name:', r.name); if (!name) return;
+    const cat = await ask('Kategorie:', r.cat); if (cat == null) return;
+    const desc = await ask('Beschreibung:', r.desc); if (desc == null) return;
     Object.assign(r, { name, cat, desc }); await dbPut(r); reload();
   }
   async function delItem(id) {
