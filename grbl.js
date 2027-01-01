@@ -37,6 +37,10 @@
     return true;
   }
 
+  // Befehle, bei denen die Steuerung ihren Planer absichtlich erst leer fährt (Draht/Ausgang
+  // schalten, Verweilen, Nullpunkt, Programmende). Ein leerer Puffer ist dann keine Störung.
+  const SYNC_CMD = /\$|S\s*\d|M\s*0*(?:[2-9]|30|6[2-8])(?!\d)|G\s*0*(?:4|10|28|30|5[3-9]|92)(?![\d])/i;
+
   // ---------- GRBL über Web Serial --------------------------------------
   class Grbl {
     constructor() {
@@ -231,6 +235,8 @@
         // Pn:<Buchstaben> = aktive Eingangspins (Endschalter X/Y/Z/A, P=Probe,
         // D=Tür, R=Reset, H=Hold). Fehlt das Feld, ist KEIN Pin aktiv -> ''.
         else if (p.startsWith('Pn:')) { st.pins = p.slice(3); }
+        // Bf:<freie Planerblöcke>,<freie Empfangsbytes> — nur, wenn $10 Bit 1 gesetzt ist
+        else if (p.startsWith('Bf:')) { const n = parseInt(p.slice(3), 10); if (n >= 0) st.free = n; }
         // Ov:<Vorschub>,<Eilgang>,<Spindel> — aktuelle Overrides in %
         else if (p.startsWith('Ov:')) { st.ov = p.slice(3).split(',').map(n => parseInt(n, 10)); }
       }
@@ -354,7 +360,8 @@
       const total = lines.length;
       const RX = (fw() && fw().rxBuf) || 127;
       const enc = new TextEncoder();
-      let inflight = [];                // [{len, idx}] gesendet, ok ausstehend
+      let inflight = [];                // [{len, idx, sync}] gesendet, ok ausstehend
+      this.inflight = inflight; this.allSent = false;   // für die Pufferanzeige (flowStatus)
       let used = 0, failed = false, waiter = null;
       const wake = () => { if (waiter) { const w = waiter; waiter = null; w(); } };
       const waitAck = () => new Promise(r => { waiter = r; });
@@ -386,7 +393,7 @@
         }
         if (!this.streaming || failed) break;
         this.sentIdx = i;
-        const item = { len, idx: i };
+        const item = { len, idx: i, sync: SYNC_CMD.test(code.replace(/\([^)]*\)/g, '')) };
         inflight.push(item); used += len;
         this.send(sendCode, false).then(resp => {
           const k = inflight.indexOf(item);
@@ -398,6 +405,7 @@
           wake();
         });
       }
+      this.allSent = true;
       const aborted = !this.streaming && !failed;
       while (inflight.length && !failed && this.streaming) await waitAck();
       if (aborted) this.onConsole(T('Streaming abgebrochen.'), 'sys');
@@ -1449,6 +1457,65 @@
     }
   }
 
+  // ---------- Pufferanzeige ----------------------------------------------
+  // Füllstand des Bewegungsplaners der STEUERUNG (Bf im Statusbericht), keine Schätzung des
+  // Senders. Ist er leer, obwohl noch Zeilen fehlen, steht der heiße Draht im Material.
+  const flow = { cap: 0, free: null, seen: 0, t: 0, min: null, gaps: 0, armed: false, empty: false };
+  function flowReset() { flow.min = null; flow.gaps = 0; flow.armed = false; flow.empty = false; }
+  function flowStatus(st) {
+    flow.t = performance.now(); flow.seen++;
+    flow.free = st.free == null ? null : st.free;
+    if (flow.free != null) {
+      flow.cap = Math.max(flow.cap, flow.free);        // leerer Planer = Gesamtzahl der Plätze
+      const lvl = flow.cap - flow.free;
+      const fl = grbl.inflight || [];
+      // Nur werten, solange Nachschub kommen müsste: nicht in Pause, am Ende oder bei gewolltem Leerfahren.
+      const due = grbl.streaming && !grbl.paused && !/Hold|Alarm|Door/.test(st.state)
+        && !(grbl.allSent && !fl.length) && !fl.some(i => i.sync);
+      if (!due) { flow.armed = false; flow.empty = false; }
+      else if (!flow.armed) { if (lvl >= Math.max(2, flow.cap / 3)) flow.armed = true; }
+      if (due && flow.armed) {
+        flow.min = flow.min == null ? lvl : Math.min(flow.min, lvl);
+        if (lvl === 0 && !flow.empty) {
+          flow.empty = true; flow.gaps++;
+          log(T('!! Befehlsfluss unterbrochen: Der Puffer der Steuerung war leer, der Draht stand. Zuletzt gesendete Zeile: ') + (grbl.sentIdx + 1), 'err');
+        } else if (lvl > 0) flow.empty = false;
+      }
+    }
+    flowDraw();
+  }
+  function flowDraw() {
+    const box = $('#mBuf'); if (!box) return;
+    const bar = $('#mBufBar'), txt = $('#mBufText'), btn = $('#mBufOn');
+    const run = grbl.streaming, late = grbl.connected && flow.t && performance.now() - flow.t > 1500;
+    const has = grbl.connected && flow.free != null && flow.cap > 0 && !late;
+    const lvl = has ? flow.cap - flow.free : 0;
+    bar.style.width = (has ? 100 * lvl / flow.cap : 0) + '%';
+    let cls = 'off', s;
+    if (!grbl.connected) s = T('nicht verbunden');
+    else if (late) { cls = 'bad'; s = T('⚠ Die Steuerung antwortet nicht'); }
+    else if (!has) s = flow.seen > 3 ? T('unbekannt: Die Steuerung sendet diesen Wert nicht') : '…';
+    else {
+      s = lvl + ' / ' + flow.cap + T(' Bewegungen');
+      if (run && flow.armed) cls = lvl <= 1 ? 'bad' : lvl < flow.cap / 3 ? 'warn' : 'ok';
+      if (flow.min != null) s += ' · ' + T('Minimum ') + flow.min;
+      if (run && grbl.paused) s += ' · ' + T('Pause');
+      else if (run && grbl.allSent && !(grbl.inflight || []).length) s += ' · ' + T('alles gesendet');
+    }
+    if (flow.gaps) { s += ' · ' + T('⚠ Unterbrechungen: ') + flow.gaps; }
+    box.className = 'mbuf ' + cls + (flow.gaps ? ' gap' : '');
+    if (txt.textContent !== s) txt.textContent = s;
+    btn.style.display = grbl.connected && !run && !late && flow.free == null && flow.seen > 3 ? '' : 'none';
+  }
+  // $10 Bit 1 (Wert 2) einschalten; übrige Bits bleiben. Die Steuerung merkt sich das.
+  async function flowEnable() {
+    let v = parseInt(cachedSetting('10'), 10);
+    if (isNaN(v)) { await grbl.send('$$'); v = parseInt(cachedSetting('10'), 10); }
+    const r = await grbl.send('$10=' + ((isNaN(v) ? 1 : v) | 2));
+    if (r.startsWith('error')) { log(T('Pufferanzeige ließ sich nicht einschalten: ') + r, 'err'); return; }
+    await grbl.send('$$');
+  }
+
   // ---------- Init -------------------------------------------------------
   function init(opts) {
     getAxisLetters = opts.axisLetters || getAxisLetters;
@@ -1475,6 +1542,7 @@
         grbl.lastMPos = st.isMPos ? st.pos.slice() : st.pos.map((v, i) => v + ((grbl._wco || [])[i] || 0));
       updateFreeButtons();
       syncIdleOnly();
+      flowStatus(st);
       $('#mStateText').textContent = st.state;
       $('#mStateDot').className = 'dot ' + (
         /Idle|Home|Check/.test(st.state) ? 'idle' :
@@ -1765,6 +1833,9 @@
       loadSettings();
     };
 
+    $('#mBufOn').onclick = flowEnable;
+    setInterval(() => { if (!grbl.connected) { flow.cap = 0; flow.free = null; flow.seen = 0; flow.t = 0; } flowDraw(); }, 500);
+
     // Drahtheizung
     $('#mWire').oninput = e => $('#mWireVal').textContent = e.target.value + ' %';
     $('#mWireSet').onclick = () => {
@@ -1898,7 +1969,7 @@
       highlightProgLine(0);
       // Positionsverfolgung: Markierung, Regler und 3D-Monitor folgen der
       // gemeldeten Maschinenposition (trackExec), nicht der Sende-Quittung.
-      execIdx = -1; setTracking(true);
+      execIdx = -1; setTracking(true); flowReset();
       if (monFollow && window.Sim3D && Sim3D.setMonitorExec) Sim3D.setMonitorExec(0, 0);
       // Auto-Pause (M0): „Fortsetzen"-Button zeigen, Pause-Button sperren.
       grbl.onPause = (i, total) => {

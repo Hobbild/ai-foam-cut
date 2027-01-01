@@ -120,6 +120,18 @@
   //  & statt &amp;, < statt &lt;).
   // =====================================================================
   DICT.en = {
+    "Puffer der Steuerung": "Controller buffer",
+    "nicht verbunden": "not connected",
+    "Füllstand des Bewegungspuffers in der Steuerung, wie sie ihn selbst meldet (etwa 5-mal pro Sekunde). Läuft er während des Schnitts leer, bleibt der heiße Draht stehen.": "Fill level of the motion buffer inside the controller, as reported by the controller itself (about 5 times per second). If it runs empty during a cut, the hot wire stops.",
+    "!! Befehlsfluss unterbrochen: Der Puffer der Steuerung war leer, der Draht stand. Zuletzt gesendete Zeile: ": "!! Command flow interrupted: the controller buffer was empty and the wire stood still. Last line sent: ",
+    "⚠ Die Steuerung antwortet nicht": "⚠ The controller is not responding",
+    "unbekannt: Die Steuerung sendet diesen Wert nicht": "unknown: the controller does not send this value",
+    " Bewegungen": " moves",
+    "Minimum ": "minimum ",
+    "alles gesendet": "everything sent",
+    "⚠ Unterbrechungen: ": "⚠ Interruptions: ",
+    "Pufferanzeige ließ sich nicht einschalten: ": "Could not switch on the buffer display: ",
+    "Einschalten": "Switch on",
     // ---------- FluidNC auf ESP32 (espflash.js) ----------
     "FluidNC auf ESP32 laden …": "Load FluidNC onto ESP32 …",
     "FluidNC auf ESP32": "FluidNC on ESP32",

@@ -12,6 +12,18 @@
   'use strict';
   if (!window.I18N || !window.I18N.dict) return;
   window.I18N.dict.it = {
+    "Puffer der Steuerung": "Buffer della scheda",
+    "nicht verbunden": "non collegata",
+    "Füllstand des Bewegungspuffers in der Steuerung, wie sie ihn selbst meldet (etwa 5-mal pro Sekunde). Läuft er während des Schnitts leer, bleibt der heiße Draht stehen.": "Livello del buffer dei movimenti nella scheda, comunicato dalla scheda stessa (circa 5 volte al secondo). Se si svuota durante il taglio, il filo caldo si ferma.",
+    "!! Befehlsfluss unterbrochen: Der Puffer der Steuerung war leer, der Draht stand. Zuletzt gesendete Zeile: ": "!! Flusso comandi interrotto: il buffer della scheda era vuoto e il filo era fermo. Ultima riga inviata: ",
+    "⚠ Die Steuerung antwortet nicht": "⚠ La scheda non risponde",
+    "unbekannt: Die Steuerung sendet diesen Wert nicht": "sconosciuto: la scheda non invia questo dato",
+    " Bewegungen": " movimenti",
+    "Minimum ": "minimo ",
+    "alles gesendet": "tutto inviato",
+    "⚠ Unterbrechungen: ": "⚠ Interruzioni: ",
+    "Pufferanzeige ließ sich nicht einschalten: ": "Non è stato possibile attivare l'indicatore del buffer: ",
+    "Einschalten": "Attiva",
     // ---------- FluidNC auf ESP32 (espflash.js) ----------
     "FluidNC auf ESP32 laden …": "Installa FluidNC su ESP32 …",
     "FluidNC auf ESP32": "FluidNC su ESP32",

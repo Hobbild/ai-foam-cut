@@ -467,6 +467,9 @@ or switch WiFi off with `$WiFi/Mode=Off`.
   pad is pressed.
 
 **Card "Wire heating · M3 S / M5":**
+- **Controller buffer** – moves the controller still has in stock. Green = enough, yellow = low, red = nearly empty or no
+  answer. *Interruptions* counts how often it ran empty during a cut. Polled about 5 times per second, so shorter gaps can go
+  unnoticed. If it says “unknown”, press *Switch on*.
 - **Slider (0–100 %)** – heating power. **ON** – apply (`M3 S`, also `M3 S0` at 0 %). **OFF** –
   heating off (`M5`). Duty = S / $30.
 
