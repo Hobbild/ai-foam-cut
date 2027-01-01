@@ -485,6 +485,15 @@
   #machSetup .modal>.body{flex:1;min-height:0;padding:0;overflow-y:auto}
   #machSetup #side{overflow:visible;border:0;padding:12px;columns:2 400px;column-gap:14px}
   #machSetup #side>*{break-inside:avoid}
+  /* Pufferanzeige (grbl.js flowDraw) */
+  .mbuf{margin:8px 0 10px;font-size:12px}
+  .mbuf-h{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:4px}
+  .mbuf-h #mBufText{margin-left:auto;text-align:right;color:var(--muted)}
+  .mbuf-b{height:10px;border-radius:5px;background:var(--field,#0c0f13);border:1px solid var(--line);overflow:hidden}
+  .mbuf-b i{display:block;height:100%;width:0;background:var(--muted);transition:width .15s linear}
+  .mbuf.ok i{background:var(--good)} .mbuf.warn i{background:#e0a030} .mbuf.bad i{background:var(--bad)}
+  .mbuf.bad .mbuf-b{border-color:var(--bad)}
+  .mbuf.bad #mBufText,.mbuf.gap #mBufText{color:var(--bad);font-weight:600}
   /* FluidNC auf ESP32 (espflash.js) */
   #espFlash .modal{width:min(640px,100%)}
   #espFlash h3{font-size:13px;margin:14px 0 6px}
@@ -1679,7 +1688,7 @@
               <div class="mcard">
                 <span class="lbl">Drahtheizung · M3 S / M5</span>
                 <div class="mc-wire">
-                  <div class="mc-idle"><input id="mWire" type="range" min="0" max="100" value="0" aria-label="Drahtheizung"><span class="wire-val" id="mWireVal">0 %</span><button id="mWireSet">Setzen</button></div>
+                  <div class="mc-idle"><input id="mWire" type="range" min="0" max="100" value="0" aria-label="Drahtheizung"><span class="wire-val" id="mWireVal">0 %</span><button id="mWireSet">EIN</button></div>
                   <button id="mWireOff">AUS</button>
                 </div>
               </div>
@@ -1821,6 +1830,10 @@
               <progress id="mProg" value="0" max="1"></progress>
               </div>
               <div data-dock="ov">
+              <div class="mbuf off" id="mBuf" title="Füllstand des Bewegungspuffers in der Steuerung, wie sie ihn selbst meldet (etwa 5-mal pro Sekunde). Läuft er während des Schnitts leer, bleibt der heiße Draht stehen.">
+                <div class="mbuf-h"><span>Puffer der Steuerung</span><span id="mBufText">nicht verbunden</span><button id="mBufOn" style="display:none">Einschalten</button></div>
+                <div class="mbuf-b"><i id="mBufBar"></i></div>
+              </div>
               <label class="ovrt" title="AUS: Zeilen werden paketweise vorausgeschickt (füllt den Empfangspuffer der Steuerung, läuft am ruhigsten). EIN: jede Zeile erst nach dem ok der vorigen — weniger Vorlauf, die Regler für Vorschub und Heizung sind nur dann bedienbar."><input type="checkbox" id="mRealtime"> Echtzeit senden (Zeile für Zeile) — Regler aktiv</label>
               <label class="ovrt" style="margin-top:4px" title="EIN: der 3D-Monitor zeigt während des Schnitts die tatsächlich gefahrene Stelle (aus der Maschinenposition). AUS: der Monitor bleibt während des Schnitts stehen und wird nicht gezeichnet (spart Rechenzeit). Jederzeit umschaltbar."><input type="checkbox" id="mMonFollow" checked> 3D-Simulation während des Schnitts</label>
               <div class="ovrow" style="margin-top:6px">
@@ -2080,8 +2093,8 @@
   </div>
   <div class="body"><canvas id="cSeg3d"></canvas></div>
 </div>
-<script src="i18n.js?v=20261231esp1"></script>
-<script src="i18n_it.js?v=20261231esp1"></script>
+<script src="i18n.js?v=20270101buf"></script>
+<script src="i18n_it.js?v=20270101buf"></script>
 <script src="theme.js?v=20261017c"></script>
 <script src="safety.js?v=20261022tr2"></script>
 <script src="airfoil.js?v=20261010despike"></script>
@@ -2098,7 +2111,7 @@
 <script src="hotwire_gcode.js?v=20261226nose1"></script>
 <script src="sweeprot.js?v=20261126swmin"></script>
 <script src="earcut.js?v=20261004gerade2"></script>
-<script src="grbl.js?v=20261231esp1"></script>
+<script src="grbl.js?v=20270101buf"></script>
 <script src="viewcube.js?v=20261005home"></script>
 <script src="sim3d.js?v=20261231it1"></script>
 <script src="simmodel.js?v=20261004gerade2"></script>

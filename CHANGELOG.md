@@ -15,6 +15,14 @@ Neueste Einträge oben.
 - **Not-Halt schaltet den Draht sofort aus** (Reiter Schneiden und Maschine): Er löst jetzt zusätzlich einen Soft-Reset aus. Bisher schickte er nach dem Feed-Hold nur M5, das GRBL im Hold nicht ausführt — der stehende Draht konnte heiß bleiben. Ein eingestellter Schaltausgang (Relais) wird bei Not-Halt und Schnittabbruch ebenfalls ausgeschaltet. Das Programm ist danach verworfen; vor dem nächsten Schnitt Referenzfahrt oder Nullpunkt neu setzen.
 - Mit einer nachgebildeten GRBL-Steuerung geprüft, noch nicht an einer echten Maschine.
 
+### Pufferanzeige beim Schneiden (2027-01-01)
+- **Neu:** Balken **Puffer der Steuerung** über den Reglern (Reiter „Maschine“ und „Schneiden“). Er zeigt, wie viele Bewegungen die Steuerung noch vorrätig hat, mit dem tiefsten Stand seit dem Start. Läuft der Puffer mitten im Schnitt leer, wird das rot gezählt und mit Zeilennummer in die Konsole geschrieben.
+- Der Wert kommt aus dem Statusbericht der Steuerung (`Bf:`). Sendet sie ihn nicht, steht dort „unbekannt“; **Einschalten** setzt `$10` passend. Gewolltes Leerfahren (Pause, Draht schalten, Programmende) zählt nicht.
+
+### Drahtheizung von Hand: EIN statt Setzen (2027-01-01)
+- Der Knopf heißt jetzt **EIN** und sendet auch bei 0 % `M3 S0` statt `M5`, damit ein Relais-Ausgang schaltet. Ausschalten geht nur noch mit **AUS** (`M5`).
+- FluidNC mit Relais: In der .yaml-Datei muss `disable_with_s0: false` stehen, sonst bleibt das Relais bei `S0` aus.
+
 ### FluidNC auf ESP32 laden (2026-12-31)
 - **Neu:** Unter ⚙ Maschineneinstellungen → **FluidNC auf ESP32 laden …** kommt die Firmware FluidNC 4.1.1 direkt per USB auf einen ESP32 (WROOM), ohne die Webseite von FluidNC und ohne Internet. Drei Möglichkeiten: Erstinstallation, Firmware aktualisieren (Konfiguration bleibt), nur Konfiguration laden.
 - Die eigene **.yaml-Datei** wird als `config.yaml` übertragen. Danach startet der ESP32 neu; Fehler, die FluidNC in der Datei findet, stehen im Fenster.
