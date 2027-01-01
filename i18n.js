@@ -132,6 +132,8 @@
     "⚠ Unterbrechungen: ": "⚠ Interruptions: ",
     "Pufferanzeige ließ sich nicht einschalten: ": "Could not switch on the buffer display: ",
     "Einschalten": "Switch on",
+    "Pufferanzeige wird eingeschaltet ($10).": "Switching on the buffer display ($10).",
+    "unbekannt: nach dem Schnitt „Einschalten“ drücken": "unknown: press “Switch on” after the cut",
     // ---------- FluidNC auf ESP32 (espflash.js) ----------
     "FluidNC auf ESP32 laden …": "Load FluidNC onto ESP32 …",
     "FluidNC auf ESP32": "FluidNC on ESP32",

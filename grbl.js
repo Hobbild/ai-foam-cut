@@ -1494,7 +1494,7 @@
     let cls = 'off', s;
     if (!grbl.connected) s = T('nicht verbunden');
     else if (late) { cls = 'bad'; s = T('⚠ Die Steuerung antwortet nicht'); }
-    else if (!has) s = flow.seen > 3 ? T('unbekannt: Die Steuerung sendet diesen Wert nicht') : '…';
+    else if (!has) s = flow.seen <= 3 ? '…' : run ? T('unbekannt: nach dem Schnitt „Einschalten“ drücken') : T('unbekannt: Die Steuerung sendet diesen Wert nicht');
     else {
       s = lvl + ' / ' + flow.cap + T(' Bewegungen');
       if (run && lvl >= flow.cap / 3) cls = 'ok';
@@ -1514,7 +1514,18 @@
     if (isNaN(v)) { await grbl.send('$$'); v = parseInt(cachedSetting('10'), 10); }
     const r = await grbl.send('$10=' + ((isNaN(v) ? 1 : v) | 2));
     if (r.startsWith('error')) { log(T('Pufferanzeige ließ sich nicht einschalten: ') + r, 'err'); return; }
-    await grbl.send('$$');
+    if (!grbl.streaming) await grbl.send('$$');
+  }
+  // FluidNC sendet den Wert ab Werk nicht: nach dem Verbinden einmal einschalten. Nur wenn das Bit
+  // fehlt (kein unnötiges Schreiben in den Speicher) und die Steuerung ruht, nie im laufenden Betrieb.
+  async function flowAuto() {
+    if (!fw().yaml) return;
+    flow.seen = 0; flow.free = null;      // Werte der vorigen Verbindung verwerfen (schnelles Neuverbinden)
+    for (let i = 0; i < 100 && grbl.connected && flow.seen < 4; i++) await new Promise(r => setTimeout(r, 100));
+    if (!grbl.connected || grbl.streaming || flow.seen < 4 || flow.free != null) return;
+    if (!/^(Idle|Alarm)/.test(grbl.lastState || '') || parseInt(cachedSetting('10'), 10) & 2) return;
+    log(T('Pufferanzeige wird eingeschaltet ($10).'), 'sys');
+    await flowEnable();
   }
 
   // ---------- Init -------------------------------------------------------
@@ -1794,6 +1805,7 @@
           syncOvUi();
           // Aktuelle $$-Einstellungen einlesen, u. a. $3 für die Invert-Checkboxen.
           try { await grbl.send('$$'); } catch (e) {}
+          flowAuto();
         } catch (e) { log(e.message, 'err'); alert(e.message); }
       }
     };
