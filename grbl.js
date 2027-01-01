@@ -1497,7 +1497,8 @@
     else if (!has) s = flow.seen > 3 ? T('unbekannt: Die Steuerung sendet diesen Wert nicht') : '…';
     else {
       s = lvl + ' / ' + flow.cap + T(' Bewegungen');
-      if (run && flow.armed) cls = lvl <= 1 ? 'bad' : lvl < flow.cap / 3 ? 'warn' : 'ok';
+      if (run && lvl >= flow.cap / 3) cls = 'ok';
+      else if (run && flow.armed) cls = lvl <= 1 ? 'bad' : 'warn';   // gewolltes Leerfahren bleibt grau
       if (flow.min != null) s += ' · ' + T('Minimum ') + flow.min;
       if (run && grbl.paused) s += ' · ' + T('Pause');
       else if (run && grbl.allSent && !(grbl.inflight || []).length) s += ' · ' + T('alles gesendet');
