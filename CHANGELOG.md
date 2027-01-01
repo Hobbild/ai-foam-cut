@@ -6,6 +6,11 @@ Neueste Einträge oben.
 
 ## [Unveröffentlicht]
 
+### Eigenes Programmfenster (.exe): Sprache und Dialoge (2027-01-01)
+- **Startet in der Sprache von Windows** (Deutsch, Englisch, Italienisch), solange keine gewählt ist. Die Anschlussauswahl und ihre Meldungen gibt es jetzt auch auf Englisch und Italienisch.
+- **Behoben:** In der Projektbibliothek („Aktuelles Projekt ablegen“, „Bearbeiten“) und in der Profildatenbank („Als Kopie speichern“, „NACA-Profil anlegen…“) passierte im eigenen Programmfenster nichts, weil Electron `window.prompt()` nicht kennt.
+- `build_tool_electron.py` baut die Windows-exe jetzt auch unter Linux, ohne wine (`--cli --target win`).
+
 ### Reiter „Maschine“ neu: alles auf einer Seite (2026-12-31)
 - **3D-Simulation im Reiter „Maschine“**, auch während des Schnitts. Links die Bedienung, in der Mitte Programm, Regler und Konsole, rechts groß die Simulation. Simulation, Programm, Start/Pause/Abbruch und Not-Halt sind dieselben Elemente wie im Reiter „Schneiden“; der Wechsel zwischen beiden Reitern ist jederzeit möglich, auch im laufenden Schnitt.
 - **Handfahrt mit zwei Pfeilkreuzen** (linkes und rechtes Portal), neu auch diagonal. Mit dem Häkchen **Bewegung gekoppelt halten** (Vorgabe: ein) fahren beide Portale gemeinsam, egal welches Kreuz gedrückt wird. Schrittweiten als Knöpfe, Vorschub zusätzlich als Schieber.

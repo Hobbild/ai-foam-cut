@@ -27,6 +27,11 @@
   var LANGS = [['de', 'Deutsch'], ['en', 'English'], ['it', 'Italiano']];
   function isLang(l) { return LANGS.some(function (x) { return x[0] === l; }); }
   if (!isLang(lang)) lang = 'de';
+  // Eigenes Programmfenster (Electron), noch keine Sprache gewählt: die des Systems.
+  try {
+    var sys = String(navigator.language || '').slice(0, 2).toLowerCase();
+    if (/Electron\//.test(navigator.userAgent) && !localStorage.getItem(LS_KEY) && isLang(sys)) lang = sys;
+  } catch (e) {}
 
   // Sammelt bei EN/IT alle Strings, die keine Übersetzung haben — Hilfe beim
   // Vervollständigen des Wörterbuchs (window.__missingI18n in der Konsole).
