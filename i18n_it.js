@@ -24,6 +24,8 @@
     "⚠ Unterbrechungen: ": "⚠ Interruzioni: ",
     "Pufferanzeige ließ sich nicht einschalten: ": "Non è stato possibile attivare l'indicatore del buffer: ",
     "Einschalten": "Attiva",
+    "Pufferanzeige wird eingeschaltet ($10).": "Attivo l'indicatore del buffer ($10).",
+    "unbekannt: nach dem Schnitt „Einschalten“ drücken": "sconosciuto: premi “Attiva” a taglio finito",
     // ---------- FluidNC auf ESP32 (espflash.js) ----------
     "FluidNC auf ESP32 laden …": "Installa FluidNC su ESP32 …",
     "FluidNC auf ESP32": "FluidNC su ESP32",

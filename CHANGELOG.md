@@ -17,7 +17,7 @@ Neueste Einträge oben.
 
 ### Pufferanzeige beim Schneiden (2027-01-01)
 - **Neu:** Balken **Puffer der Steuerung** über den Reglern (Reiter „Maschine“ und „Schneiden“). Er zeigt, wie viele Bewegungen die Steuerung noch vorrätig hat, mit dem tiefsten Stand seit dem Start. Läuft der Puffer mitten im Schnitt leer, wird das rot gezählt und mit Zeilennummer in die Konsole geschrieben.
-- Der Wert kommt aus dem Statusbericht der Steuerung (`Bf:`). Sendet sie ihn nicht, steht dort „unbekannt“; **Einschalten** setzt `$10` passend. Gewolltes Leerfahren (Pause, Draht schalten, Programmende) zählt nicht.
+- Der Wert kommt aus dem Statusbericht der Steuerung (`Bf:`). Sendet sie ihn nicht, steht dort „unbekannt“; **Einschalten** setzt `$10` passend. Bei FluidNC geschieht das beim Verbinden von selbst, nur wenn die Steuerung ruht. Gewolltes Leerfahren (Pause, Draht schalten, Programmende) zählt nicht.
 
 ### Drahtheizung von Hand: EIN statt Setzen (2027-01-01)
 - Der Knopf heißt jetzt **EIN** und sendet auch bei 0 % `M3 S0` statt `M5`, damit ein Relais-Ausgang schaltet. Ausschalten geht nur noch mit **AUS** (`M5`).
